@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紫微斗數與八字命理分析系統</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="title">紫微斗數與八字命理分析系統 <span class="badge">v2.1・網頁版（裝置端運算）</span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="chart">排盤</button>
+    <button class="tab" data-view="library">命盤庫</button>
+    <button class="tab" data-view="hours">時辰比較</button>
+    <button class="tab" data-view="reading">解讀與運勢</button>
+    <button class="tab" data-view="synastry">合盤與匯出</button>
+    <button class="tab" data-view="settings">流派設定</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ══════════ 排盤 ══════════ -->
+  <section id="view-chart" class="view active">
+    <div class="layout">
+      <form id="profile-form" class="card form" autocomplete="off">
+        <h2>出生資料</h2>
+        <label>姓名（選填）<input type="text" id="f-name" placeholder="例：王小明"></label>
+        <fieldset>
+          <legend>性別</legend>
+          <label class="inline"><input type="radio" name="gender" value="male" checked> 男</label>
+          <label class="inline"><input type="radio" name="gender" value="female"> 女</label>
+        </fieldset>
+        <fieldset>
+          <legend>曆別</legend>
+          <label class="inline"><input type="radio" name="calendarType" value="solar" checked> 國曆</label>
+          <label class="inline"><input type="radio" name="calendarType" value="lunar"> 農曆</label>
+          <label class="inline" id="leap-wrap" hidden><input type="checkbox" id="f-leap"> 閏月</label>
+        </fieldset>
+        <div class="row3">
+          <label>年<input type="number" id="f-year" value="2000" min="1800" max="2200" required></label>
+          <label>月<input type="number" id="f-month" value="8" min="1" max="12" required></label>
+          <label>日<input type="number" id="f-day" value="16" min="1" max="31" required></label>
+        </div>
+        <label class="inline"><input type="checkbox" id="f-time-unknown"> 出生時辰不明（以午時暫排，結果供時辰校正參考）</label>
+        <div class="row3" id="time-row">
+          <label>時<input type="number" id="f-hour" value="14" min="0" max="23"></label>
+          <label>分<input type="number" id="f-minute" value="30" min="0" max="59"></label>
+        </div>
+        <details>
+          <summary>進階（單次排盤）</summary>
+          <label class="inline"><input type="checkbox" id="f-tst"> 真太陽時修正</label>
+          <label>出生地經度（東經為正）<input type="number" id="f-lon" step="0.01" placeholder="例：121.56（台北）"></label>
+          <label>輸入時區（UTC 偏移分鐘）<input type="number" id="f-tz" value="480" step="1"></label>
+          <p class="hint">上方三欄（真太陽時／經度／輸入時區）開啟頁面時以「流派設定」的值為初值；在此修改只影響本次排盤，不會回寫流派設定。流派開關（子時換日、年分界、安星法等）於「流派設定」頁統一管理，套用於每次排盤。</p>
+        </details>
+        <p class="hint" id="edit-mode-note" hidden></p>
+        <div class="actions">
+          <button type="submit" class="primary">排盤</button>
+          <button type="button" id="btn-save-profile">儲存到命盤庫</button>
+          <button type="button" id="btn-save-as-new" hidden>另存為新紀錄</button>
+          <button type="button" id="btn-cancel-edit" hidden>取消編輯</button>
+        </div>
+        <p class="error" id="form-error" hidden></p>
+      </form>
+
+      <div id="chart-results" class="results">
+        <p class="placeholder">填寫出生資料後按「排盤」，將顯示紫微十二宮盤面、八字四柱與飛星。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 命盤庫 ══════════ -->
+  <section id="view-library" class="view">
+    <div class="card">
+      <h2>命盤庫（只存此瀏覽器）</h2>
+      <p class="hint">出生資料只儲存在這台裝置的瀏覽器本機儲存（localStorage），所有排盤都在你的裝置上運算，不上傳任何伺服器、不使用追蹤分析。載入後以目前引擎即時重算。</p>
+      <p class="hint">※ 注意：資料不會在裝置之間自動同步；清除瀏覽器資料（網站資料／localStorage）將永久刪除命盤庫，請定期以「匯出全部（JSON）」備份。匯入時會先顯示預覽摘要，經你確認後才寫入；匯入內容會先全數驗證，任一筆不合法即整批拒絕、不部分寫入。</p>
+      <div class="actions">
+        <button id="btn-export">匯出全部（JSON）</button>
+        <label class="file-btn">匯入 JSON<input type="file" id="file-import" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="error" id="library-error" hidden></p>
+      <div id="library-list"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 時辰比較 ══════════ -->
+  <section id="view-hours" class="view">
+    <div class="card">
+      <h2>不同出生時辰命盤比較（時辰校正輔助）</h2>
+      <p class="hint">以「排盤」頁目前填寫的出生日期、性別與流派設定，逐一比較十二時辰的關鍵差異。點任一列即可載入該時辰查看完整盤面。本功能只整理差異，不替你判定時辰。</p>
+      <div class="actions"><button id="btn-hours" class="primary">產生比較表</button></div>
+      <p class="error" id="hours-error" hidden></p>
+      <div id="hours-result"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 解讀與運勢 ══════════ -->
+  <section id="view-reading" class="view">
+    <div class="card">
+      <h2>規則式解讀（第三階段）</h2>
+      <p class="hint">以「排盤」頁目前填寫的出生資料與流派設定產生解讀。每條解讀都附盤面依據（宮位／星曜／柱位）與規則出處；解讀文字皆出自通行說法資料表，屬流派觀點，不是科學驗證結論。AI 問答未串接。</p>
+      <div class="actions"><button id="btn-interpret" class="primary">產生解讀</button></div>
+      <p class="error" id="reading-error" hidden></p>
+      <div id="reading-result"></div>
+    </div>
+    <div class="card">
+      <h2>運勢分析</h2>
+      <p class="hint">單日運勢：紫微大限／流年／小限／流月／流日宮位與四化落宮＋八字流年干支與十神。年度時間軸：逐年流年干支、所屬大運、紫微流年與大限宮位。</p>
+      <div class="row3">
+        <label>目標日期<input type="date" id="f-target-date" min="1800-01-01" max="2200-12-31"></label>
+        <label>時間軸起年<input type="number" id="f-tl-from" min="1800" max="2200"></label>
+        <label>時間軸訖年<input type="number" id="f-tl-to" min="1800" max="2200"></label>
+      </div>
+      <div class="actions">
+        <button id="btn-fortune" class="primary">查單日運勢</button>
+        <button id="btn-timeline">產生年度時間軸</button>
+      </div>
+      <p class="error" id="fortune-error" hidden></p>
+      <div id="fortune-result"></div>
+    </div>
+  </section>
+
+  <!-- ══════════ 合盤與匯出 ══════════ -->
+  <section id="view-synastry" class="view">
+    <div class="card">
+      <h2>合盤（第四階段）</h2>
+      <p class="hint">從命盤庫選兩人進行合盤：夫妻／情侶合盤，或親子關係分析（A 為父母方、B 為子女方）。每條結論都附盤面依據與規則出處，全數出自合盤規則資料表；本系統不產出合盤總分，tone（和諧傾向／中性／需經營）只是單條規則的結構標籤。合盤屬流派觀點，不是科學驗證結論。</p>
+      <div class="row3">
+        <label>A 方（親子時為父母方）<select id="syn-a"></select></label>
+        <label>B 方（親子時為子女方）<select id="syn-b"></select></label>
+        <label>關係<select id="syn-relation">
+          <option value="partner">夫妻／情侶合盤</option>
+          <option value="parent-child">親子關係分析</option>
+        </select></label>
+      </div>
+      <div class="actions">
+        <button id="btn-synastry" class="primary">產生合盤</button>
+        <button id="btn-syn-export-html" disabled>匯出合盤（列印頁）</button>
+        <button id="btn-syn-export-json" disabled>匯出合盤（JSON）</button>
+      </div>
+      <p class="error" id="synastry-error" hidden></p>
+      <div id="synastry-result"></div>
+    </div>
+    <div class="card">
+      <h2>家庭成員命盤比較</h2>
+      <p class="hint">勾選 2–8 位家庭成員，並列比較命宮主星、五行局、日主、五行分布等結構欄位與共同點；僅做對照整理，不作吉凶解讀、不排名。</p>
+      <div id="fam-list"></div>
+      <div class="actions"><button id="btn-family" class="primary">產生比較表</button></div>
+      <p class="error" id="family-error" hidden></p>
+      <div id="family-result"></div>
+    </div>
+    <div class="card">
+      <h2>匯出（目前表單命盤）</h2>
+      <p class="hint">以「排盤」頁目前填寫的出生資料與流派設定匯出。JSON 為完整資料包（內含可再匯入命盤庫的紀錄）；SVG 為紫微盤面圖片；列印頁為獨立 HTML，PDF 請開啟後以瀏覽器列印功能另存。匯出內容與畫面／API 資料同一來源，不另行計算。</p>
+      <label class="inline"><input type="checkbox" id="exp-include-interpretation" checked> JSON／列印頁包含規則式解讀</label>
+      <div class="actions">
+        <button id="btn-export-json">匯出 JSON</button>
+        <button id="btn-export-svg">匯出 SVG 圖片</button>
+        <button id="btn-export-html">開啟列印頁（PDF）</button>
+        <label class="file-btn">匯入單盤 JSON<input type="file" id="file-import-chart" accept=".json,application/json" hidden></label>
+      </div>
+      <p class="error" id="export-error" hidden></p>
+    </div>
+  </section>
+
+  <!-- ══════════ 流派設定 ══════════ -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h2>流派設定</h2>
+      <p class="hint">設定會保存在此瀏覽器（localStorage），並附在每次排盤的「設定快照」中，確保同輸入＋同設定＝同命盤。</p>
+      <div id="settings-form"></div>
+      <div class="actions">
+        <button id="btn-settings-apply" class="primary">套用設定</button>
+        <button id="btn-settings-reset">恢復預設</button>
+      </div>
+      <h3>目前採用規則</h3>
+      <ul id="settings-current" class="rules"></ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  本系統為傳統文化與娛樂參考工具，命理解讀不作為醫療、投資或重大人生決策之確定預測。資料只存此瀏覽器本機儲存，不上傳伺服器；清除瀏覽器資料將刪除命盤庫，請自行備份。
+</footer>
+
+<script src="glossary.js"></script>
+<script src="engine.bundle.js"></script>
+<script src="client-api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
