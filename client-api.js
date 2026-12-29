@@ -1,6 +1,9 @@
 'use strict';
 /**
- * v2.1 網頁版裝置端 API 適配層（純前端、無伺服器）。
+ * v2.2 網頁版裝置端 API 適配層（純前端、無伺服器）。
+ * 與 v2.1 的差異：版號 2.2.0；/api/export 新增 format='ai-pack'
+ * （AI 完整解讀資料包，於裝置端組裝 chart／解讀／飛星／未來十年
+ * 時間軸後交 buildAiPack 呈現）與 html 格式帶入 displayVersion。
  *
  * 前端（web-v21/app.js）沿用 v2.0.0 的單一 api() 包裝呼叫 /api/* 路徑；
  * 本層攔截這些 fetch，改於瀏覽器裝置端以打包引擎（window.ZiweiEngine）
@@ -15,7 +18,7 @@
 (function () {
   const E = globalThis.ZiweiEngine;
   if (!E) throw new Error('ZiweiEngine 未載入：engine.bundle.js 必須先於 client-api.js 載入');
-  const WEB_VERSION = '2.1.0';
+  const WEB_VERSION = '2.2.0';
   const requestLog = [];
 
   function jsonResponse(status, obj) {
@@ -91,7 +94,18 @@
         const body = parseBody(options);
         const settings = body.settings || {};
         const chart = E.buildChart(body.profile, settings);
-        const input = { format: body.format, chart, profile: body.profile, settings };
+        if (body.format === 'ai-pack') {
+          // AI 完整解讀資料包：解讀／飛星／未來十年流年皆於裝置端以同一引擎組裝
+          const interpretation = E.interpretChart(chart);
+          const flyingStars = E.computeFlying(chart);
+          const nowYear = new Date().getFullYear();
+          const timeline = E.buildTimeline(chart, nowYear, nowYear + 9);
+          return jsonResponse(200, E.buildAiPack({
+            chart, interpretation, flyingStars, timeline,
+            showName: !!body.showName, displayVersion: WEB_VERSION,
+          }));
+        }
+        const input = { format: body.format, chart, profile: body.profile, settings, displayVersion: WEB_VERSION };
         if (body.includeInterpretation) input.interpretation = E.interpretChart(chart);
         if (body.synastry) {
           const s = body.synastry;

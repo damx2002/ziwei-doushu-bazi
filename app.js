@@ -1,11 +1,13 @@
 'use strict';
-/* 紫微斗數與八字命理分析系統 — 前端（v2.1 網頁版）。
- * 與 v2.0.0 本機版的差異僅兩處（其餘逐字相同）：
- * 1. 運算位置：排盤由打包進頁面的同一套已驗證引擎（engine.bundle.js）
+/* 紫微斗數與八字命理分析系統 — 前端（v2.2 網頁版）。
+ * 與 v2.0.0 本機版的差異（其餘逐字相同）：
+ * 1. 運算位置：排盤由打包進頁面的同一套引擎（engine.bundle.js）
  *    於此裝置運算，經 client-api.js 的裝置端適配層回應 /api/* 呼叫；
  *    前端仍只負責呈現與互動，不另行計算任何命理結果。
  * 2. 匯入前預覽：命盤庫與單盤 JSON 匯入於寫入前先顯示預覽摘要並經
- *    使用者確認（v2.1 新增，見 importPreviewSummary 與兩處匯入處理）。 */
+ *    使用者確認（v2.1 新增，見 importPreviewSummary 與兩處匯入處理）。
+ * 3. v2.2 新增：AI 完整解讀資料包按鈕（裝置端組裝、姓名預設隱藏）、
+ *    頁尾製作署名與「關於本系統」彈出視窗。 */
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
@@ -920,6 +922,42 @@ async function runExport(format, extra = {}) {
 $('#btn-export-json').addEventListener('click', () => runExport('json'));
 $('#btn-export-svg').addEventListener('click', () => runExport('svg', { includeInterpretation: false }));
 $('#btn-export-html').addEventListener('click', () => runExport('html'));
+/* ── v2.2：AI 完整解讀資料包 ─────────────────────────
+ * 一鍵產生完整列印頁（裝置端組裝：命盤＋解讀＋飛星＋未來十年流年），
+ * 開新視窗供使用者列印另存 PDF 後上傳外部 AI。姓名顯示為選配，
+ * 預設隱藏（隱私）；既有匯出功能不受影響。 */
+$('#btn-export-ai-pack').addEventListener('click', async () => {
+  const errBox = $('#ai-pack-error');
+  errBox.hidden = true;
+  try {
+    const body = {
+      profile: readForm(), settings: effectiveSettings(), format: 'ai-pack',
+      showName: $('#exp-aipack-show-name').checked,
+    };
+    const data = await post('/api/export', body);
+    const w = window.open('', '_blank');
+    if (!w) throw new Error('瀏覽器阻擋開啟新視窗，請允許彈出視窗後再試');
+    w.document.write(data.content);
+    w.document.close();
+  } catch (e) {
+    errBox.textContent = e.message;
+    errBox.hidden = false;
+  }
+});
+/* ── v2.2：關於本系統（頁尾彈出視窗） ── */
+(() => {
+  const dlg = $('#about-dialog');
+  if (!dlg) return;
+  $('#btn-about').addEventListener('click', () => {
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  });
+  $('#btn-about-close').addEventListener('click', () => {
+    if (typeof dlg.close === 'function') dlg.close();
+    else dlg.removeAttribute('open');
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && typeof dlg.close === 'function') dlg.close(); });
+})();
 $('#btn-syn-export-html').addEventListener('click', async () => {
   if (!synState.lastSynastryBody) return;
   const b = synState.lastSynastryBody;

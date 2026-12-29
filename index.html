@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>紫微斗數與八字命理分析系統</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="topbar">
-  <div class="title">紫微斗數與八字命理分析系統 <span class="badge">v2.1・網頁版（裝置端運算）</span></div>
+  <div class="title">紫微斗數與八字命理分析系統 <span class="badge">v2.2・網頁版（裝置端運算）</span></div>
   <nav class="tabs" role="tablist">
     <button class="tab active" data-view="chart">排盤</button>
     <button class="tab" data-view="library">命盤庫</button>
@@ -18,6 +19,14 @@
     <button class="tab" data-view="settings">流派設定</button>
   </nav>
 </header>
+
+<div class="hero-band" aria-hidden="true">
+  <img src="hero.webp" alt="" width="1344" height="756">
+  <div class="hero-text">
+    <div class="hero-title">宣紙墨韻・紫微八字</div>
+    <div class="hero-sub">裝置端排盤運算，出生資料不出這台裝置</div>
+  </div>
+</div>
 
 <main>
   <!-- ══════════ 排盤 ══════════ -->
@@ -163,6 +172,16 @@
       </div>
       <p class="error" id="export-error" hidden></p>
     </div>
+    <div class="card ai-pack-card">
+      <h2>AI 完整解讀資料包</h2>
+      <p class="hint">一鍵產生完整資料包（列印頁，開啟後以瀏覽器列印另存為 PDF）：含基本資料與排盤設定、完整紫微命盤（視覺盤面＋結構化表格）、完整八字命盤、運勢資料（大限／大運／未來十年流年）、系統完整解讀報告，以及一份引導外部 AI 獨立解讀的提示詞。下載後上傳給 ChatGPT、Claude、Gemini 等 AI，即可進行深入解讀，不必另外截圖或複製命盤資料。</p>
+      <label class="inline"><input type="checkbox" id="exp-aipack-show-name"> 在資料包中顯示姓名</label>
+      <p class="hint">⚠ 隱私提醒：出生資料屬個人資料。資料包預設不顯示姓名；上傳至外部 AI 服務前，請自行評估該服務的隱私政策。本資料包在你的裝置上產生，不經任何伺服器。</p>
+      <div class="actions">
+        <button id="btn-export-ai-pack" class="primary">匯出 AI 完整解讀資料包</button>
+      </div>
+      <p class="error" id="ai-pack-error" hidden></p>
+    </div>
   </section>
 
   <!-- ══════════ 流派設定 ══════════ -->
@@ -182,8 +201,54 @@
 </main>
 
 <footer class="foot">
-  本系統為傳統文化與娛樂參考工具，命理解讀不作為醫療、投資或重大人生決策之確定預測。資料只存此瀏覽器本機儲存，不上傳伺服器；清除瀏覽器資料將刪除命盤庫，請自行備份。
+  <p>本系統為傳統文化與娛樂參考工具，命理解讀不作為醫療、投資或重大人生決策之確定預測。資料只存此瀏覽器本機儲存，不上傳伺服器；清除瀏覽器資料將刪除命盤庫，請自行備份。</p>
+  <div class="foot-brand">
+    <div>Designed by Wayne｜AI 協作開發</div>
+    <div>© 2026 Wayne. All Rights Reserved.</div>
+    <div>紫微斗數與八字命理分析系統｜v2.2</div>
+    <div>本系統僅供傳統命理研究、文化交流及娛樂參考。</div>
+    <div class="foot-actions"><button type="button" id="btn-about" class="linklike">關於本系統</button></div>
+  </div>
 </footer>
+
+<dialog id="about-dialog" class="about-dialog" aria-labelledby="about-title">
+  <div class="about-body">
+    <h2 id="about-title">關於本系統</h2>
+    <p><strong>由 Wayne 發起、規劃，透過多 AI 協作開發的紫微斗數與八字命理分析工具。</strong></p>
+    <h3>我們如何製作這套系統？</h3>
+    <p>不同於單次提示詞直接生成的 AI 網頁工具，本系統採用分階段開發、跨 AI 獨立驗收及反覆修正的方式，逐步建立完整的命理分析系統。</p>
+    <p>開發過程包含：</p>
+    <ul>
+      <li>需求規劃與系統架構設計</li>
+      <li>紫微斗數及八字排盤引擎開發</li>
+      <li>命理規則與外部排盤結果交叉比對</li>
+      <li>跨 AI 獨立測試、缺陷修正及複驗</li>
+      <li>手機與電腦操作體驗測試</li>
+      <li>資料隱私與裝置端運算驗證</li>
+      <li>版本管理與持續改善</li>
+    </ul>
+    <p>可查證的開發紀錄：五個開發階段（排盤引擎、介面與資料管理、解讀、合盤與匯出、測試交付）全數通過跨 AI 獨立驗收；81 組合成命盤與兩套獨立外部排盤工具逐欄比對一致；7,768 項解讀勾稽檢查不一致 0。</p>
+    <h3>本系統的特色</h3>
+    <ul>
+      <li><strong>可重現的排盤結果</strong>：相同出生資料及排盤設定，產生一致的命盤，不依賴生成式 AI 隨機回答。</li>
+      <li><strong>具備解讀依據</strong>：提供原始命盤、星曜配置及命理規則，讓使用者理解分析來源。</li>
+      <li><strong>跨 AI 品質驗證</strong>：開發與驗收分工，降低單一 AI 自行開發、自行判定正確所產生的盲點。</li>
+      <li><strong>重視個人隱私</strong>：出生資料與命盤於使用者裝置端處理，不上傳至伺服器。</li>
+      <li><strong>支援 AI 深度解讀</strong>：透過完整資料包，搭配使用者習慣的 AI 進行進一步分析。</li>
+    </ul>
+    <h3>開發團隊</h3>
+    <p>Wayne's AI Team</p>
+    <ul>
+      <li>Wayne：產品規劃、需求設計與最終決策</li>
+      <li>毛毛：系統架構、程式開發與功能實作</li>
+      <li>阿徹：獨立驗收、品質審查與改善建議</li>
+    </ul>
+    <h3>使用聲明</h3>
+    <p>本系統經過多階段開發與測試，但不代表完全沒有錯誤，也不代表命理預測具有科學準確性。所有命理解讀僅供傳統文化研究、娛樂及自我探索參考。</p>
+    <p class="about-sign">Designed by Wayne｜Built with AI Collaboration</p>
+    <div class="actions"><button type="button" id="btn-about-close" class="primary">關閉</button></div>
+  </div>
+</dialog>
 
 <script src="glossary.js"></script>
 <script src="engine.bundle.js"></script>

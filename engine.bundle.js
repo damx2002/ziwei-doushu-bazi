@@ -11960,7 +11960,14 @@
         const found = [];
         const hit = (name, targetZhi, basis) => {
           const idx = allZhi.indexOf(targetZhi);
-          if (idx >= 0) found.push({ name, at: ["\u5E74", "\u6708", "\u65E5", "\u6642"][idx] + "\u652F", basis });
+          if (idx < 0) return;
+          const at = ["\u5E74", "\u6708", "\u65E5", "\u6642"][idx] + "\u652F";
+          const prev = found.find((f) => f.name === name && f.at === at);
+          if (prev) {
+            if (!prev.basis.split("\uFF1B").includes(basis)) prev.basis += `\uFF1B${basis}`;
+            return;
+          }
+          found.push({ name, at, basis });
         };
         (TIAN_YI[dayGan] || []).forEach((z) => hit("\u5929\u4E59\u8CB4\u4EBA", z, `\u65E5\u5E72${dayGan}\u67E5\u8868`));
         hit("\u6587\u660C\u8CB4\u4EBA", WEN_CHANG[dayGan], `\u65E5\u5E72${dayGan}\u67E5\u8868`);
@@ -12158,7 +12165,7 @@
           favorable: { status: "not_implemented", note: "\u559C\u7528\u795E/\u5FCC\u795E\u5C6C\u5224\u65B7\u5C64\uFF0C\u672A\u9A57\u8B49\u524D\u4E0D\u8F38\u51FA\u3002" }
         };
       }
-      module.exports = { buildBazi, branchRelations, stemRelations, shenSha, wuxingCount, ZHI_HIDE_GAN, naYinOf, jiaZiIndex };
+      module.exports = { buildBazi, branchRelations, stemRelations, shenSha, wuxingCount, ZHI_HIDE_GAN, naYinOf, jiaZiIndex, diShiOf };
     }
   });
 
@@ -34639,8 +34646,9 @@
           test: "test"
         },
         scripts: {
-          test: "node --test test/chart.test.js test/stage2.test.js test/stage3.test.js test/stage4.test.js test/stage5.test.js test/stage5-cases.test.js test/web-v21.test.js",
+          test: "node --test test/chart.test.js test/stage2.test.js test/stage3.test.js test/stage4.test.js test/stage5.test.js test/stage5-cases.test.js test/web-v21.test.js test/web-v22.test.js",
           "build:web": "node tools/build-web.js",
+          "build:web-v22": "node tools/build-web-v22.js",
           chart: "node tools/chart-cli.js",
           start: "node server.js"
         },
@@ -34971,6 +34979,8 @@
           extremeNote: extreme
         };
       }
+      var LU_POSITION = { \u7532: "\u5BC5", \u4E59: "\u536F", \u4E19: "\u5DF3", \u4E01: "\u5348", \u620A: "\u5DF3", \u5DF1: "\u5348", \u5E9A: "\u7533", \u8F9B: "\u9149", \u58EC: "\u4EA5", \u7678: "\u5B50" };
+      var REN_POSITION = { \u7532: "\u536F", \u4E59: "\u5BC5", \u4E19: "\u5348", \u4E01: "\u5DF3", \u620A: "\u5348", \u5DF1: "\u5DF3", \u5E9A: "\u9149", \u8F9B: "\u7533", \u58EC: "\u5B50", \u7678: "\u4EA5" };
       function judgePattern(bazi) {
         const dm = bazi.dayMaster.gan;
         const month = bazi.pillars.month;
@@ -34979,15 +34989,23 @@
         const mainSS = shiShenOf(dm, hide[0]);
         let name;
         let basis;
-        if (mainSS === "\u6BD4\u80A9" || mainSS === "\u52AB\u8CA1") {
+        if (month.zhi === LU_POSITION[dm]) {
+          const revealed = hide.filter((g) => stems.includes(g));
+          name = "\u5EFA\u797F\u683C";
+          basis = `\u6708\u652F${month.zhi}\u70BA\u65E5\u5E72${dm}\u4E4B\u797F\u4F4D\uFF08\u81E8\u5B98\u4F4D\uFF1B\u5341\u5E72\u797F\u4F4D\uFF1A\u7532\u5BC5\u3001\u4E59\u536F\u3001\u4E19\u5DF3\u3001\u4E01\u5348\u3001\u620A\u5DF3\u3001\u5DF1\u5348\u3001\u5E9A\u7533\u3001\u8F9B\u9149\u3001\u58EC\u4EA5\u3001\u7678\u5B50\uFF09\uFF0C\u6708\u4EE4\u9022\u797F\uFF0C\u4F9D\u56B4\u683C\u797F\u4F4D\u5B9A\u7FA9\u53D6\u5EFA\u797F\u683C\uFF1B\u6708\u652F\u672C\u6C23${hide[0]}\u70BA${mainSS}${revealed.length ? `\uFF1B\u85CF\u5E72\u900F\u51FA\uFF1A${revealed.join("\u3001")}` : "\uFF1B\u7121\u85CF\u5E72\u900F\u51FA"}`;
+        } else if (month.zhi === REN_POSITION[dm]) {
+          const revealed = hide.filter((g) => stems.includes(g));
+          name = "\u7F8A\u5203\u683C";
+          basis = `\u6708\u652F${month.zhi}\u70BA\u65E5\u5E72${dm}\u4E4B\u7F8A\u5203\u4F4D\uFF08\u5E1D\u65FA\u4F4D\uFF1B\u5341\u5E72\u5203\u4F4D\uFF1A\u7532\u536F\u3001\u4E59\u5BC5\u3001\u4E19\u5348\u3001\u4E01\u5DF3\u3001\u620A\u5348\u3001\u5DF1\u5DF3\u3001\u5E9A\u9149\u3001\u8F9B\u7533\u3001\u58EC\u5B50\u3001\u7678\u4EA5\uFF09\uFF0C\u6708\u4EE4\u9022\u5203\uFF0C\u53D6\u7F8A\u5203\u683C\uFF1B\u6708\u652F\u672C\u6C23${hide[0]}\u70BA${mainSS}${revealed.length ? `\uFF1B\u85CF\u5E72\u900F\u51FA\uFF1A${revealed.join("\u3001")}` : "\uFF1B\u7121\u85CF\u5E72\u900F\u51FA"}`;
+        } else if (mainSS === "\u6BD4\u80A9" || mainSS === "\u52AB\u8CA1") {
           const revealed = hide.slice(1).find((g) => stems.includes(g));
           if (revealed) {
             const ss = shiShenOf(dm, revealed);
             name = `${ss}\u683C`;
-            basis = `\u6708\u652F${month.zhi}\u672C\u6C23${hide[0]}\u70BA${mainSS}\uFF08\u65E5\u4E3B\u540C\u9EE8\uFF09\uFF0C\u4F9D\u6708\u4EE4\u53D6\u683C\u7C21\u5316\u898F\u5247\u6539\u53D6\u900F\u51FA\u4E4B\u85CF\u5E72${revealed}\uFF08${ss}\uFF09\u70BA\u683C`;
+            basis = `\u6708\u652F${month.zhi}\u672C\u6C23${hide[0]}\u70BA${mainSS}\uFF08\u65E5\u4E3B\u540C\u9EE8\uFF09\uFF0C\u60DF${month.zhi}\u975E${dm}\u4E4B\u797F\u4F4D\uFF08${LU_POSITION[dm]}\uFF09\u4EA6\u975E\u5203\u4F4D\uFF08${REN_POSITION[dm]}\uFF09\uFF0C\u56B4\u683C\u5B9A\u7FA9\u4E0B\u4E0D\u7A31\u5EFA\u797F\uFF0F\u7F8A\u5203\u683C\uFF1B\u4F9D\u6708\u4EE4\u53D6\u683C\u7C21\u5316\u898F\u5247\u6539\u53D6\u900F\u51FA\u4E4B\u85CF\u5E72${revealed}\uFF08${ss}\uFF09\u70BA\u683C`;
           } else {
-            name = mainSS === "\u6BD4\u80A9" ? "\u5EFA\u797F\u683C" : "\u7F8A\u5203\u683C";
-            basis = `\u6708\u652F${month.zhi}\u672C\u6C23${hide[0]}\u70BA${mainSS}\uFF0C\u4E14\u7121\u5176\u4ED6\u85CF\u5E72\u900F\u51FA\uFF0C\u4F9D\u901A\u884C\u6708\u4EE4\u53D6\u683C\u7A31\u70BA${name}`;
+            name = `${mainSS}\u683C`;
+            basis = `\u6708\u652F${month.zhi}\u672C\u6C23${hide[0]}\u70BA${mainSS}\uFF0C\u4E14\u7121\u5176\u4ED6\u85CF\u5E72\u900F\u51FA\uFF1B\u60DF${month.zhi}\u975E${dm}\u4E4B\u797F\u4F4D\uFF08${LU_POSITION[dm]}\uFF09\u4EA6\u975E\u5203\u4F4D\uFF08${REN_POSITION[dm]}\uFF09\uFF0C\u56B4\u683C\u5B9A\u7FA9\u4E0B\u4E0D\u7A31${mainSS === "\u6BD4\u80A9" ? "\u5EFA\u797F" : "\u7F8A\u5203"}\u683C\uFF0C\u4F9D\u7C21\u5316\u898F\u5247\u66AB\u4EE5${mainSS}\u683C\u7A31\u4E4B\uFF08\u90E8\u5206\u6D41\u6D3E\u9015\u4EE5\u6708\u4EE4\u6BD4\u52AB\u7A31\u5EFA\u797F\uFF0F\u7F8A\u5203\uFF0C\u672C\u7CFB\u7D71\u63A1\u56B4\u683C\u797F\u4F4D\u5B9A\u7FA9\uFF0C\u898B\u4E0D\u78BA\u5B9A\u6027\u8AAA\u660E\uFF09`;
           }
         } else {
           name = `${mainSS}\u683C`;
@@ -34998,9 +35016,9 @@
           status: "implemented",
           name,
           basis,
-          method: "\u6708\u4EE4\u53D6\u683C\uFF08\u7C21\u5316\u7248\uFF09\uFF1A\u4EE5\u6708\u652F\u672C\u6C23\u5341\u795E\u70BA\u683C\uFF1B\u672C\u6C23\u70BA\u6BD4\u80A9\uFF0F\u52AB\u8CA1\u6642\uFF0C\u6709\u5176\u4ED6\u85CF\u5E72\u900F\u5E72\u5247\u53D6\u900F\u51FA\u8005\uFF0C\u5426\u5247\u70BA\u5EFA\u797F\u683C\uFF0F\u7F8A\u5203\u683C\u3002",
-          school: "\u5B50\u5E73\u683C\u5C40\u6D3E\u901A\u884C\u53D6\u683C\u6CD5\u4E4B\u7C21\u5316\u5BE6\u4F5C",
-          uncertainty: "\u672A\u8655\u7406\u5316\u6C23\u683C\u3001\u5C08\u65FA\u683C\u3001\u5F9E\u683C\u8207\u683C\u5C40\u6210\u6557\uFF08\u7834\u683C\uFF0F\u6551\u61C9\uFF09\u5224\u5B9A\uFF1B\u683C\u5C40\u540D\u7A31\u5728\u5404\u6D3E\u9593\u4EA6\u6709\u51FA\u5165\uFF0C\u6B64\u8655\u50C5\u4F9D\u4E0A\u8FF0\u516C\u958B\u898F\u5247\u547D\u540D\uFF0C\u4E0D\u5EF6\u4F38\u683C\u5C40\u9AD8\u4F4E\u7684\u65B7\u8A9E\u3002"
+          method: "\u6708\u4EE4\u53D6\u683C\uFF08\u7C21\u5316\u7248\uFF0Cv2.2 \u4FEE\u8A02\uFF09\uFF1A\u5EFA\u797F\u683C\uFF0F\u7F8A\u5203\u683C\u50C5\u65BC\u6708\u652F\u6070\u70BA\u65E5\u5E72\u797F\u4F4D\uFF08\u81E8\u5B98\uFF09\uFF0F\u7F8A\u5203\u4F4D\uFF08\u5E1D\u65FA\uFF09\u6642\u6210\u7ACB\uFF08\u5341\u5E72\u5C0D\u7167\u8868\u9010\u5E72\u6838\u5C0D\uFF09\uFF1B\u5176\u9918\u4EE5\u6708\u652F\u672C\u6C23\u5341\u795E\u70BA\u683C\uFF0C\u672C\u6C23\u70BA\u6BD4\u52AB\u800C\u975E\u797F\u975E\u5203\u6642\uFF0C\u6709\u5176\u4ED6\u85CF\u5E72\u900F\u5E72\u5247\u53D6\u900F\u51FA\u8005\uFF0C\u5426\u5247\u4EE5\u6BD4\u80A9\uFF0F\u52AB\u8CA1\u683C\u66AB\u540D\u4E26\u660E\u793A\u6D41\u6D3E\u5DEE\u7570\u3002",
+          school: "\u5B50\u5E73\u683C\u5C40\u6D3E\u901A\u884C\u53D6\u683C\u6CD5\u4E4B\u7C21\u5316\u5BE6\u4F5C\uFF1B\u797F\uFF0F\u5203\u5224\u5B9A\u63A1\u300A\u4E09\u547D\u901A\u6703\u300B\u5341\u5E72\u797F\u4F4D\u30FB\u5203\u4F4D\u5C0D\u7167\u8868",
+          uncertainty: "\u672A\u8655\u7406\u5316\u6C23\u683C\u3001\u5C08\u65FA\u683C\u3001\u5F9E\u683C\u8207\u683C\u5C40\u6210\u6557\uFF08\u7834\u683C\uFF0F\u6551\u61C9\uFF09\u5224\u5B9A\uFF1B\u683C\u5C40\u540D\u7A31\u5728\u5404\u6D3E\u9593\u4EA6\u6709\u51FA\u5165\uFF1A\u6708\u4EE4\u6BD4\u52AB\u800C\u975E\u797F\u975E\u5203\u8005\uFF0C\u90E8\u5206\u6D41\u6D3E\u4ECD\u9015\u7A31\u5EFA\u797F\uFF0F\u7F8A\u5203\uFF0C\u672C\u7CFB\u7D71\u63A1\u56B4\u683C\u797F\u4F4D\u5B9A\u7FA9\uFF1B\u9670\u5E72\u7F8A\u5203\u53E6\u6709\u4EE5\u5893\u5EAB\u4F4D\u7ACB\u8AAA\u8005\uFF0C\u672C\u7CFB\u7D71\u63A1\u8207\u5341\u4E8C\u9577\u751F\u5E1D\u65FA\u4F4D\u4E00\u81F4\u4E4B\u5203\u4F4D\u8868\u3002\u6B64\u8655\u50C5\u4F9D\u4E0A\u8FF0\u516C\u958B\u898F\u5247\u547D\u540D\uFF0C\u4E0D\u5EF6\u4F38\u683C\u5C40\u9AD8\u4F4E\u7684\u65B7\u8A9E\u3002"
         };
       }
       function judgeFavorable(bazi, strength) {
@@ -35055,7 +35073,7 @@
         const favorable = judgeFavorable(bazi, strength);
         return { strength, pattern, favorable };
       }
-      module.exports = { judgeBazi, judgeStrength, judgePattern, judgeFavorable, shiShenOf, wuxingRelations, GAN_WUXING, ZHI_HIDE_GAN };
+      module.exports = { judgeBazi, judgeStrength, judgePattern, judgeFavorable, shiShenOf, wuxingRelations, GAN_WUXING, ZHI_HIDE_GAN, LU_POSITION, REN_POSITION };
     }
   });
 
@@ -36616,25 +36634,29 @@
       }
       function buildHtmlReport(input) {
         const { chart, interpretation, synastry, familyCompare } = input;
+        const displayVersion = input.displayVersion || pkg.version;
         const z = chart.ziwei;
         const b = chart.bazi;
         const cal = chart.calendar;
         const out = [];
         out.push("<!DOCTYPE html>");
-        out.push('<html lang="zh-Hant"><head><meta charset="utf-8">');
+        out.push('<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">');
         out.push(`<title>${escHtml(chart.profile.name || "\u547D\u76E4")}\uFF5C\u7D2B\u5FAE\u6597\u6578\u8207\u516B\u5B57\u547D\u7406\u5206\u6790\u7CFB\u7D71\u532F\u51FA</title>`);
         out.push(`<style>
   body{font-family:"Noto Sans TC",sans-serif;color:#222;margin:24px;line-height:1.55}
-  h1{font-size:22px;color:#8c2f1b} h2{font-size:17px;color:#8c2f1b;border-bottom:2px solid #e5d9bd;padding-bottom:4px;margin-top:28px}
+  h1{font-size:22px;color:#B33A3A} h2{font-size:17px;color:#B33A3A;border-bottom:2px solid #E3D7B8;padding-bottom:4px;margin-top:28px}
   h3{font-size:15px;margin:16px 0 6px} table{border-collapse:collapse;width:100%;margin:8px 0}
-  th,td{border:1px solid #d8cba6;padding:5px 8px;font-size:13px;vertical-align:top;text-align:left}
-  th{background:#faf3df}.board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
-  .pal{border:1px solid #d8cba6;padding:6px;min-height:96px}.pal .pn{color:#8c2f1b;font-weight:600}
-  .center{border:1px solid #d8cba6;padding:10px;background:#fffdf7;text-align:center}
-  .center .cn{font-size:18px;color:#8c2f1b;font-weight:600}.center .warn{color:#b03a2e}
+  th,td{border:1px solid #D8CDB2;padding:5px 8px;font-size:13px;vertical-align:top;text-align:left}
+  th{background:#F7F1E1}.board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
+  .pal{border:1px solid #D8CDB2;padding:6px;min-height:96px}.pal .pn{color:#B33A3A;font-weight:600}
+  .center{border:1px solid #D8CDB2;padding:10px;background:#FDFBF5;text-align:center}
+  .center .cn{font-size:18px;color:#B33A3A;font-weight:600}.center .warn{color:#b03a2e}
   .pal .gz{float:right;color:#666}.pal .mj{font-size:16px}.pal .mn{font-size:12px;color:#555}
   .pal .ft{font-size:11px;color:#888}.mut{color:#b03a2e}.small{font-size:12px;color:#666}
   .item{margin:6px 0}.meta{font-size:12px;color:#777}.tone{font-weight:600}
+  .tbl-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+  @media screen and (max-width:640px){body{margin:16px}table{min-width:560px}}
+  @media print{.tbl-scroll{overflow:visible}}
   @media print{body{margin:10mm}h2{break-after:avoid}.pal,.item{break-inside:avoid}}
   </style></head><body>`);
         out.push(`<h1>${escHtml(chart.profile.name || "\u547D\u76E4")}\uFF08${chart.profile.gender === "male" ? "\u7537" : "\u5973"}\u547D\uFF09</h1>`);
@@ -36710,9 +36732,10 @@
           }
           for (const c of familyCompare.cautions || []) out.push(`<p class="small">\u203B ${escHtml(c)}</p>`);
         }
-        out.push(`<p class="small">\u672C\u6587\u4EF6\u7531\u7D2B\u5FAE\u6597\u6578\u8207\u516B\u5B57\u547D\u7406\u5206\u6790\u7CFB\u7D71 v${escHtml(pkg.version)} \u532F\u51FA\uFF0C\u5167\u5BB9\u8207\u7CFB\u7D71 API \u8CC7\u6599\u540C\u4E00\u4F86\u6E90\u3001\u672A\u53E6\u884C\u8A08\u7B97\u3002PDF \u8ACB\u4EE5\u700F\u89BD\u5668\u5217\u5370\u529F\u80FD\uFF08Ctrl\uFF0FCmd+P\uFF09\u53E6\u5B58\u3002${escHtml(chart.disclaimer || "")}</p>`);
+        out.push(`<p class="small">\u672C\u6587\u4EF6\u7531\u7D2B\u5FAE\u6597\u6578\u8207\u516B\u5B57\u547D\u7406\u5206\u6790\u7CFB\u7D71 v${escHtml(displayVersion)} \u532F\u51FA\uFF0C\u5167\u5BB9\u8207\u7CFB\u7D71 API \u8CC7\u6599\u540C\u4E00\u4F86\u6E90\u3001\u672A\u53E6\u884C\u8A08\u7B97\u3002PDF \u8ACB\u4EE5\u700F\u89BD\u5668\u5217\u5370\u529F\u80FD\uFF08Ctrl\uFF0FCmd+P\uFF09\u53E6\u5B58\u3002${escHtml(chart.disclaimer || "")}</p>`);
+        out.push(`<p class="small" style="text-align:center;color:#777">Designed by Wayne\uFF5CAI \u5354\u4F5C\u958B\u767C<br>\xA9 2026 Wayne. All Rights Reserved.<br>\u7D2B\u5FAE\u6597\u6578\u8207\u516B\u5B57\u547D\u7406\u5206\u6790\u7CFB\u7D71\uFF5Cv${escHtml(displayVersion)}<br>\u672C\u7CFB\u7D71\u50C5\u4F9B\u50B3\u7D71\u547D\u7406\u7814\u7A76\u3001\u6587\u5316\u4EA4\u6D41\u53CA\u5A1B\u6A02\u53C3\u8003\u3002</p>`);
         out.push("</body></html>");
-        return out.join("\n");
+        return out.join("\n").replace(/<table[\s\S]*?<\/table>/g, (m) => `<div class="tbl-scroll">${m}</div>`);
       }
       function buildJsonBundle(input) {
         const { chart, profile, settings, interpretation, synastry, familyCompare } = input;
@@ -36749,6 +36772,403 @@
         return { format, filename: `ziwei-bazi-${base}.html`, mime: "text/html", content: buildHtmlReport(input) };
       }
       module.exports = { buildExport: buildExport2, buildJsonBundle, buildSvgBoard, buildHtmlReport, synBasisText, FORMATS, estTextWidth, wrapCenterText, layoutCenterName, CENTER_MAX_W };
+    }
+  });
+
+  // src/stage2/settings-meta.js
+  var require_settings_meta = __commonJS({
+    "src/stage2/settings-meta.js"(exports, module) {
+      "use strict";
+      var { DEFAULT_SETTINGS } = require_settings();
+      var SETTINGS_META = [
+        {
+          key: "ziHourDayDivide",
+          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
+          label: "\u5B50\u6642\u63DB\u65E5\uFF08\u516B\u5B57\u65E5\u67F1\uFF09",
+          type: "enum",
+          options: [
+            { value: "sect1", label: "\u5B50\u521D\u63DB\u65E5\uFF08sect1\uFF09" },
+            { value: "sect2", label: "\u5B50\u6B63\u63DB\u65E5\uFF08sect2\uFF09" }
+          ],
+          description: "sect1\uFF1A23:00 \u8D77\u65E5\u67F1\u9032\u4F4D\u6B21\u65E5\uFF0C\u65E5\u5E72\u8207\u6642\u5E72\u540C\u6E90\u3002sect2\uFF1A\u65E5\u67F1\u4EE5 00:00 \u63DB\u65E5\uFF0C\u4F46\u665A\u5B50\u6642\u6642\u5E72\u5148\u4EE5\u6B21\u65E5\u65E5\u5E72\u63A8\u5C0E\uFF08\u51FD\u5F0F\u5EAB\u9810\u8A2D\uFF09\u3002\u5169\u6D3E\u4E26\u5B58\uFF0C\u6545\u505A\u958B\u95DC\u3002"
+        },
+        {
+          key: "baziYearDivide",
+          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
+          label: "\u516B\u5B57\u5E74\u67F1\u5206\u754C",
+          type: "enum",
+          options: [
+            { value: "lichun", label: "\u7ACB\u6625\u70BA\u754C\uFF08\u5B50\u5E73\u4E3B\u6D41\uFF09" },
+            { value: "lunarNewYear", label: "\u8FB2\u66C6\u6B63\u6708\u521D\u4E00\uFF08\u6C11\u4FD7\u5E74\uFF09" }
+          ],
+          description: "\u9078\u6C11\u4FD7\u5E74\u6642\uFF0C\u5E74\u67F1\u6539\u4EE5\u8FB2\u66C6\u5E74\u5E72\u652F\u91CD\u5EFA\uFF0C\u4E26\u540C\u6B65\u91CD\u7B97\u5E74\u67F1\u884D\u751F\uFF08\u5341\u795E\uFF0F\u85CF\u5E72\uFF0F\u7D0D\u97F3\uFF0F\u5927\u904B\u65B9\u5411\u7B49\uFF09\u3002"
+        },
+        {
+          key: "useTrueSolarTime",
+          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
+          label: "\u771F\u592A\u967D\u6642\u4FEE\u6B63",
+          type: "boolean",
+          description: "\u4F9D\u51FA\u751F\u5730\u7D93\u5EA6\uFF0B\u5747\u6642\u5DEE\uFF08Cooper \u8FD1\u4F3C\u5F0F\uFF0C\u8AA4\u5DEE\u7D04 \xB11 \u5206\u9418\uFF0C\u7B49\u7D1A B\uFF09\u4FEE\u6B63\u9418\u8868\u6642\u9593\uFF1B\u555F\u7528\u6642\u5FC5\u9808\u63D0\u4F9B\u51FA\u751F\u5730\u7D93\u5EA6\u3002"
+        },
+        {
+          key: "birthLongitude",
+          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
+          label: "\u51FA\u751F\u5730\u7D93\u5EA6",
+          type: "longitude",
+          description: "\u6771\u7D93\u70BA\u6B63\uFF08\u53F0\u5317\u7D04 121.56\uFF09\u3002\u771F\u592A\u967D\u6642\u555F\u7528\u6642\u5FC5\u586B\uFF0C\u7BC4\u570D -180\uFF5E180\u3002"
+        },
+        {
+          key: "inputTimezoneOffsetMinutes",
+          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
+          label: "\u8F38\u5165\u6642\u5340\uFF08UTC \u504F\u79FB\u5206\u9418\uFF09",
+          type: "offset",
+          description: "\u51FA\u751F\u6642\u9593\u6240\u5C6C\u6642\u5340\uFF1A\u53F0\u7063 480\u3001\u65E5\u672C 540\u3001UTC 0\u3002\u7CFB\u7D71\u6703\u63DB\u7B97\u81F3\u57FA\u6E96\u6642\u5340\uFF08Asia/Taipei\uFF09\u5F8C\u6392\u76E4\u3002"
+        },
+        {
+          key: "baseTimezoneOffsetMinutes",
+          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
+          label: "\u6392\u76E4\u57FA\u6E96\u6642\u5340",
+          type: "fixed",
+          description: "\u56FA\u5B9A 480\uFF08Asia/Taipei, UTC+8\uFF09\uFF0C\u672C\u7248\u4E0D\u958B\u653E\u8B8A\u66F4\uFF1A\u66C6\u6CD5\u51FD\u5F0F\u5EAB\u7684\u7BC0\u6C23\u8868\u4EE5 +8 \u7246\u9418\u89E3\u8B80\uFF0C\u8B8A\u66F4\u57FA\u6E96\u6703\u9020\u6210\u6642\u523B\u8207\u7BC0\u6C23\u8868\u4E0D\u4E00\u81F4\u800C\u7FFB\u76E4\u3002"
+        },
+        {
+          key: "ziweiYearDivide",
+          group: "\u7D2B\u5FAE\u6597\u6578",
+          label: "\u7D2B\u5FAE\u5E74\u5206\u754C",
+          type: "enum",
+          options: [
+            { value: "normal", label: "\u8FB2\u66C6\u6B63\u6708\u521D\u4E00\uFF08\u7D2B\u5FAE\u4E3B\u6D41\uFF09" },
+            { value: "exact", label: "\u7CBE\u78BA\u7ACB\u6625\u6642\u523B" }
+          ],
+          description: "exact \u6A21\u5F0F\u5DF2\u4FEE\u6B63 iztro \u50C5\u4EE5\u65E5\u671F\u5207\u63DB\u7684\u8AA4\u5DEE\uFF1A\u5E74\u67F1\u4F9D\u7CBE\u78BA\u7ACB\u6625\u6642\u523B\u3001\u6708\u67F1\u4F9D\u7BC0\u6C23\u7CBE\u78BA\u6708\u67F1\uFF0C\u8207\u516B\u5B57\u7ACB\u6625\u53E3\u5F91\u4E00\u81F4\uFF08\u4FEE\u6B63\u7559\u75D5\u65BC\u6392\u76E4\u8F38\u51FA\uFF09\u3002"
+        },
+        {
+          key: "ziweiDayDivide",
+          group: "\u7D2B\u5FAE\u6597\u6578",
+          label: "\u7D2B\u5FAE\u665A\u5B50\u6642\u65E5\u754C",
+          type: "enum",
+          options: [
+            { value: "forward", label: "\u665A\u5B50\u6642\u6B78\u6B21\u65E5" },
+            { value: "current", label: "\u665A\u5B50\u6642\u6B78\u7576\u65E5" }
+          ],
+          description: "23:00\u201323:59 \u51FA\u751F\u6642\uFF0C\u7D2B\u5FAE\u6392\u76E4\u65E5\u754C\u7684\u6D41\u6D3E\u5DEE\u7570\u3002"
+        },
+        {
+          key: "ziweiAlgorithm",
+          group: "\u7D2B\u5FAE\u6597\u6578",
+          label: "\u7D2B\u5FAE\u5B89\u661F\u6CD5",
+          type: "enum",
+          options: [
+            { value: "default", label: "\u9810\u8A2D\u5B89\u661F\u6CD5" },
+            { value: "zhongzhou", label: "\u4E2D\u5DDE\u6D3E" }
+          ],
+          description: "\u4E2D\u5DDE\u6D3E\u7684\u5B89\u661F\u8207\u56DB\u5316\u8868\u8207\u9810\u8A2D\u6CD5\u6709\u5DEE\u7570\uFF0C\u98DB\u661F\u56DB\u5316\u8868\u6703\u8DDF\u96A8\u672C\u8A2D\u5B9A\u63A8\u5C0E\u3002"
+        },
+        {
+          key: "ziweiFixLeap",
+          group: "\u7D2B\u5FAE\u6597\u6578",
+          label: "\u958F\u6708\u5B89\u547D\u5BAE",
+          type: "boolean",
+          description: "\u958B\uFF1A\u958F\u6708\u5206\u534A\u2014\u20141\u201315 \u65E5\u4EE5\u672C\u6708\u5B89\u661F\u300116 \u65E5\u8D77\u4EE5\u4E0B\u6708\u5B89\u661F\uFF08\u50B3\u7D71\u958F\u6708\u904E\u534A\u6D3E\uFF09\u3002\u95DC\uFF1A\u958F\u6708\u6574\u6708\u4EE5\u672C\u6708\u6708\u6578\u5B89\u661F\u3002"
+        },
+        {
+          key: "ziweiAgeDivide",
+          group: "\u7D2B\u5FAE\u6597\u6578",
+          label: "\u5C0F\u9650\u5206\u754C",
+          type: "enum",
+          options: [
+            { value: "normal", label: "\u4EE5\u751F\u65E5\u8D77\u7B97" },
+            { value: "birthday", label: "\u4EE5\u8FB2\u66C6\u751F\u65E5\u70BA\u754C" }
+          ],
+          description: "\u5C0F\u9650\u5E74\u9F61\u5206\u754C\u7684\u6D41\u6D3E\u5DEE\u7570\u3002"
+        }
+      ];
+      function settingsMeta2() {
+        return SETTINGS_META.map((m) => ({ ...m, defaultValue: DEFAULT_SETTINGS[m.key] }));
+      }
+      module.exports = { SETTINGS_META, settingsMeta: settingsMeta2 };
+    }
+  });
+
+  // src/stage4/ai-pack.js
+  var require_ai_pack = __commonJS({
+    "src/stage4/ai-pack.js"(exports, module) {
+      "use strict";
+      var { SETTINGS_META } = require_settings_meta();
+      var escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      var BOARD_POS = { "\u5DF3": [1, 1], "\u5348": [1, 2], "\u672A": [1, 3], "\u7533": [1, 4], "\u8FB0": [2, 1], "\u9149": [2, 4], "\u536F": [3, 1], "\u620C": [3, 4], "\u5BC5": [4, 1], "\u4E11": [4, 2], "\u5B50": [4, 3], "\u4EA5": [4, 4] };
+      var AI_PROMPT = `\u8ACB\u4F9D\u64DA\u672C\u8CC7\u6599\u5305\u4E2D\u7684\u539F\u59CB\u7D2B\u5FAE\u6597\u6578\u547D\u76E4\u53CA\u516B\u5B57\u56DB\u67F1\uFF0C\u9032\u884C\u5B8C\u6574\u4E14\u7368\u7ACB\u7684\u547D\u7406\u5206\u6790\u3002\u7CFB\u7D71\u89E3\u8B80\u5831\u544A\u50C5\u4F5C\u70BA\u8F14\u52A9\u53C3\u8003\uFF0C\u4E0D\u8981\u76F4\u63A5\u91CD\u8FF0\u3002
+
+\u8ACB\u6DF1\u5165\u5206\u6790\u5148\u5929\u547D\u683C\u3001\u6027\u683C\u5929\u8CE6\u3001\u512A\u7F3A\u9EDE\u3001\u4E8B\u696D\u3001\u8CA1\u904B\u3001\u611F\u60C5\u5A5A\u59FB\u3001\u5BB6\u5EAD\u5B50\u5973\u3001\u4EBA\u969B\u95DC\u4FC2\u3001\u5927\u904B\u5927\u9650\u53CA\u672A\u4F86\u5341\u5E74\u9010\u5E74\u6D41\u5E74\uFF0C\u4E26\u7D9C\u5408\u7D2B\u5FAE\u6597\u6578\u8207\u516B\u5B57\u76F8\u4E92\u5370\u8B49\u3002
+
+\u5404\u9805\u5224\u65B7\u61C9\u8AAA\u660E\u5177\u9AD4\u547D\u76E4\u4F9D\u64DA\uFF0C\u8003\u91CF\u661F\u66DC\u7D44\u5408\u3001\u4E09\u65B9\u56DB\u6B63\u3001\u56DB\u5316\u98DB\u661F\u3001\u4E94\u884C\u751F\u524B\u53CA\u4E0D\u540C\u6D41\u6D3E\u5DEE\u7570\u3002\u82E5\u767C\u73FE\u539F\u59CB\u5831\u544A\u6709\u932F\u8AA4\u3001\u77DB\u76FE\u6216\u4E0D\u8DB3\uFF0C\u8ACB\u76F4\u63A5\u6307\u51FA\u3002
+
+\u4E0D\u8981\u523B\u610F\u8FCE\u5408\u4F7F\u7528\u8005\uFF0C\u4E5F\u4E0D\u8981\u53EA\u8AAA\u597D\u8A71\u3002\u5340\u5206\u6392\u76E4\u4E8B\u5BE6\u3001\u50B3\u7D71\u547D\u7406\u89C0\u9EDE\u8207\u63A8\u8AD6\uFF0C\u4E0D\u5C07\u547D\u7406\u8996\u70BA\u5FC5\u7136\u767C\u751F\u7684\u9810\u8A00\u3002`;
+      var FOOTER_BRAND = "Designed by Wayne\uFF5CAI \u5354\u4F5C\u958B\u767C";
+      function settingsRows(snapshot) {
+        const labelOf = {};
+        for (const m of SETTINGS_META) {
+          const opt = (m.options || []).find((o) => String(o.value) === String(snapshot[m.key]));
+          labelOf[m.key] = { label: m.label, value: opt ? opt.label : String(snapshot[m.key]) };
+        }
+        return Object.entries(snapshot).map(([k, v]) => {
+          const meta = labelOf[k];
+          return { key: k, label: meta ? meta.label : k, value: meta ? meta.value : String(v), raw: v };
+        });
+      }
+      function starText(s) {
+        return `${s.name}${s.brightness ? `\uFF08${s.brightness}\uFF09` : ""}${s.mutagen ? `\u30FB\u5316${s.mutagen}` : ""}`;
+      }
+      function sectionBasics(chart, displayName) {
+        const p = chart.profile;
+        const cal = chart.calendar;
+        const norm = chart.timeNormalization;
+        const s = chart.settingsSnapshot;
+        const out = [];
+        out.push("<h2>\u4E00\u3001\u57FA\u672C\u8CC7\u6599\u8207\u6392\u76E4\u8A2D\u5B9A</h2>");
+        out.push('<table class="kv">');
+        out.push(`<tr><th>\u59D3\u540D</th><td>${escHtml(displayName)}</td><th>\u6027\u5225</th><td>${p.gender === "male" ? "\u7537" : "\u5973"}</td></tr>`);
+        const inputDate = p.inputDate;
+        out.push(`<tr><th>\u51FA\u751F\u8F38\u5165</th><td colspan="3">${p.calendarType === "lunar" ? "\u8FB2\u66C6" : "\u570B\u66C6"} ${inputDate.year} \u5E74 ${inputDate.month} \u6708 ${inputDate.day} \u65E5${inputDate.isLeapMonth ? "\uFF08\u958F\u6708\uFF09" : ""}${p.timeUnknown ? "\u30FB\u6642\u8FB0\u4E0D\u660E\uFF08\u4EE5\u5348\u6642\u66AB\u6392\uFF09" : `\u30FB${String(p.inputTime.hour).padStart(2, "0")}:${String(p.inputTime.minute).padStart(2, "0")}`}</td></tr>`);
+        out.push(`<tr><th>\u6392\u76E4\u570B\u66C6</th><td>${cal.solar.year}-${cal.solar.month}-${cal.solar.day} ${String(cal.solar.hour).padStart(2, "0")}:${String(cal.solar.minute).padStart(2, "0")}</td><th>\u6392\u76E4\u8FB2\u66C6</th><td>${cal.lunar.year} \u5E74${cal.lunar.isLeapMonth ? "\u958F" : ""}${cal.lunar.monthInChinese}\u6708${cal.lunar.dayInChinese}\uFF08${cal.lunar.year} \u5E74\u30FB${escHtml(cal.lunar.month)} \u6708 ${cal.lunar.day} \u65E5\uFF09</td></tr>`);
+        out.push(`<tr><th>\u6642\u8FB0</th><td>${escHtml(chart.ziwei.time)}\uFF08${escHtml(chart.ziwei.timeRange)}\uFF09</td><th>\u56DB\u67F1</th><td>${escHtml(chart.ziwei.chineseDate)}</td></tr>`);
+        const tzStr = (mins) => `UTC${mins >= 0 ? "+" : "-"}${Math.floor(Math.abs(mins) / 60)}${Math.abs(mins) % 60 ? `:${String(Math.abs(mins) % 60).padStart(2, "0")}` : ""}`;
+        out.push(`<tr><th>\u8F38\u5165\u6642\u5340</th><td>${tzStr(norm.inputTimezoneOffsetMinutes)}\uFF08\u504F\u79FB ${norm.inputTimezoneOffsetMinutes} \u5206\u9418\uFF09</td><th>\u6392\u76E4\u57FA\u6E96\u6642\u5340</th><td>Asia/Taipei\uFF08${tzStr(norm.baseTimezoneOffsetMinutes)}\uFF09</td></tr>`);
+        if (norm.trueSolarTimeApplied) {
+          out.push(`<tr><th>\u771F\u592A\u967D\u6642</th><td colspan="3">\u5DF2\u555F\u7528\uFF1A\u51FA\u751F\u5730\u7D93\u5EA6 ${s.birthLongitude}\xB0\uFF0C\u7D93\u5EA6\u4FEE\u6B63 ${norm.longitudeCorrectionMinutes} \u5206\u9418\u3001\u5747\u6642\u5DEE ${norm.equationOfTimeMinutes} \u5206\u9418\uFF08${escHtml(norm.approximationLevel || "\u8FD1\u4F3C\u7B49\u7D1A B")}\uFF09\uFF1B\u8F38\u5165\u7246\u9418 ${escHtml(norm.inputWallTime)} \u2192 \u6392\u76E4\u6642\u523B ${cal.solar.year}-${cal.solar.month}-${cal.solar.day} ${String(cal.solar.hour).padStart(2, "0")}:${String(cal.solar.minute).padStart(2, "0")}</td></tr>`);
+        } else {
+          out.push('<tr><th>\u771F\u592A\u967D\u6642</th><td colspan="3">\u672A\u555F\u7528\uFF08\u4EE5\u8F38\u5165\u6642\u5340\u7246\u9418\u6642\u9593\u6392\u76E4\uFF09</td></tr>');
+        }
+        out.push("</table>");
+        out.push("<h3>\u63A1\u7528\u6D41\u6D3E\u8207\u6392\u76E4\u8A2D\u5B9A\uFF08\u8A2D\u5B9A\u5FEB\u7167\uFF09</h3>");
+        out.push("<table><tr><th>\u8A2D\u5B9A</th><th>\u63A1\u7528\u503C</th><th>\u539F\u59CB\u9375\u503C</th></tr>");
+        for (const r of settingsRows(s)) out.push(`<tr><td>${escHtml(r.label)}</td><td>${escHtml(r.value)}</td><td>${escHtml(r.key)}=${escHtml(r.raw)}</td></tr>`);
+        out.push("</table>");
+        if (chart.warnings && chart.warnings.length) {
+          out.push("<h3>\u6392\u76E4\u8B66\u544A\u8207\u4FEE\u6B63\u7559\u75D5</h3>");
+          for (const w of chart.warnings) out.push(`<p class="small">\u26A0 ${escHtml(w)}</p>`);
+        }
+        return out.join("\n");
+      }
+      function sectionZiwei(chart, flying, displayName) {
+        const z = chart.ziwei;
+        const cal = chart.calendar;
+        const out = [];
+        out.push("<h2>\u4E8C\u3001\u5B8C\u6574\u7D2B\u5FAE\u6597\u6578\u547D\u76E4</h2>");
+        const soul = z.palaces.find((x) => x.isSoulPalace);
+        const body = z.palaces.find((x) => x.isBodyPalace);
+        out.push("<table>");
+        out.push(`<tr><th>\u547D\u4E3B</th><td>${escHtml(z.soulStar)}</td><th>\u8EAB\u4E3B</th><td>${escHtml(z.bodyStar)}</td></tr>`);
+        out.push(`<tr><th>\u547D\u5BAE</th><td>${escHtml(soul ? `${soul.name}\uFF08${soul.heavenlyStem}${soul.earthlyBranch}\uFF09` : "\u2014")}</td><th>\u8EAB\u5BAE</th><td>${escHtml(body ? `${body.name}\uFF08${body.heavenlyStem}${body.earthlyBranch}\uFF09` : "\u2014")}</td></tr>`);
+        out.push(`<tr><th>\u4E94\u884C\u5C40</th><td>${escHtml(z.fiveElementsClass)}</td><th>\u751F\u5E74\u56DB\u5316</th><td>${z.birthMutagens.map((m) => `${escHtml(m.star)}\u5316${escHtml(m.mutagen)}\u5165${escHtml(m.palace)}`).join("\u3001") || "\u7121"}</td></tr>`);
+        out.push("</table>");
+        out.push('<h3>\u5341\u4E8C\u5BAE\u76E4\u9762\uFF08\u8996\u89BA\u5448\u73FE\uFF09</h3><div class="board">');
+        for (const p of z.palaces) {
+          const [row, col] = BOARD_POS[p.earthlyBranch];
+          out.push(`<div class="pal" style="grid-row:${row};grid-column:${col}"><span class="pn">${escHtml(p.name)}${p.isSoulPalace ? "\u30FB\u547D" : ""}${p.isBodyPalace ? "\u30FB\u8EAB" : ""}</span><span class="gz">${escHtml(p.heavenlyStem)}${escHtml(p.earthlyBranch)}</span><div class="mj">${p.majorStars.length ? p.majorStars.map((st) => `${escHtml(st.name)}${st.brightness ? `<span class="small">${escHtml(st.brightness)}</span>` : ""}${st.mutagen ? `<span class="mut">\u5316${escHtml(st.mutagen)}</span>` : ""}`).join(" ") : "\u7A7A\u5BAE"}</div><div class="mn">${p.minorStars.map((st) => escHtml(st.name)).join(" ")}</div><div class="mn">${p.adjectiveStars.map((st) => escHtml(st.name)).join(" ")}</div><div class="ft">${escHtml(p.changsheng12)}\u30FB\u5927\u9650 ${p.decadal.range[0]}\u2013${p.decadal.range[1]}</div></div>`);
+        }
+        out.push(`<div class="center" style="grid-row:2/4;grid-column:2/4"><div class="cn">${escHtml(displayName)}</div><div>${chart.profile.gender === "male" ? "\u7537" : "\u5973"}\u547D\u30FB${escHtml(z.fiveElementsClass)}</div><div class="small">\u570B\u66C6 ${cal.solar.year}-${cal.solar.month}-${cal.solar.day} ${escHtml(z.time)}</div><div class="small">\u8FB2\u66C6 ${escHtml(z.lunarDate)}</div><div class="small">\u56DB\u67F1 ${escHtml(z.chineseDate)}</div><div class="small">\u547D\u4E3B ${escHtml(z.soulStar)}\u30FB\u8EAB\u4E3B ${escHtml(z.bodyStar)}</div>` + (chart.profile.timeUnknown ? '<div class="small warn">\u26A0 \u51FA\u751F\u6642\u8FB0\u4E0D\u660E\uFF1A\u4EE5\u5348\u6642\u66AB\u6392\uFF0C\u6642\u8FB0\u76F8\u95DC\u7D50\u679C\u50C5\u4F9B\u53C3\u8003</div>' : "") + "</div>");
+        out.push("</div>");
+        const flyByIndex = new Map((flying ? flying.palaces : []).map((fp) => [fp.index, fp]));
+        out.push("<h3>\u5341\u4E8C\u5BAE\u7D50\u69CB\u5316\u8CC7\u6599\uFF08AI \u89E3\u6790\u4E3B\u4F9D\u64DA\uFF09</h3>");
+        out.push('<table class="ptab"><colgroup><col style="width:12%"><col style="width:6%"><col style="width:23%"><col style="width:15%"><col style="width:11%"><col style="width:12%"><col style="width:7%"><col style="width:8%"><col style="width:6%"></colgroup><tr><th>\u5BAE\u4F4D</th><th>\u5E72\u652F</th><th>\u4E3B\u661F\uFF08\u5EDF\u65FA\u5229\u9677\u30FB\u56DB\u5316\uFF09</th><th>\u8F14\u661F</th><th>\u715E\u661F</th><th>\u96DC\u66DC</th><th>\u9577\u751F12</th><th>\u5927\u9650</th><th>\u81EA\u5316</th></tr>');
+        for (const p of z.palaces) {
+          const aux = p.minorStars.filter((st) => st.type !== "tough");
+          const malefic = p.minorStars.filter((st) => st.type === "tough");
+          const fp = flyByIndex.get(p.index);
+          const self2 = fp && fp.selfMutagens.length ? fp.selfMutagens.map((m) => `${m.star}\u81EA\u5316${m.mutagen}`).join("\u3001") : "\u2014";
+          out.push(`<tr><td>${escHtml(p.name)}${p.isSoulPalace ? "\uFF08\u547D\u5BAE\uFF09" : ""}${p.isBodyPalace ? "\uFF08\u8EAB\u5BAE\uFF09" : ""}</td><td>${escHtml(p.heavenlyStem)}${escHtml(p.earthlyBranch)}</td><td>${p.majorStars.length ? p.majorStars.map(starText).map(escHtml).join("\u3001") : "\u7A7A\u5BAE"}</td><td>${aux.map(starText).map(escHtml).join("\u3001") || "\u2014"}</td><td>${malefic.map(starText).map(escHtml).join("\u3001") || "\u2014"}</td><td>${p.adjectiveStars.map((st) => st.name).map(escHtml).join("\u3001") || "\u2014"}</td><td>${escHtml(p.changsheng12)}</td><td>${p.decadal.range[0]}\u2013${p.decadal.range[1]} \u6B72</td><td>${escHtml(self2)}</td></tr>`);
+        }
+        out.push("</table>");
+        out.push('<p class="small">\u8F14\u661F\uFF0F\u715E\u661F\u5206\u985E\u4F9D iztro \u661F\u66DC\u5206\u985E\uFF08\u715E\u661F\uFF1D\u64CE\u7F8A\u3001\u9640\u7F85\u3001\u706B\u661F\u3001\u9234\u661F\u3001\u5730\u7A7A\u3001\u5730\u52AB\u7B49 tough \u985E\uFF09\uFF1B\u4EAE\u5EA6\u6B04\u4F4D\u4F9D\u5E8F\u70BA\u5EDF\uFF0F\u65FA\uFF0F\u5F97\uFF0F\u5229\uFF0F\u5E73\uFF0F\u4E0D\uFF0F\u9677\u7B49\u5F15\u64CE\u8F38\u51FA\u503C\u3002</p>');
+        if (flying) {
+          out.push("<h3>\u5BAE\u5E72\u56DB\u5316\u98DB\u661F\u8207\u81EA\u5316\uFF08\u7D50\u69CB\u5316\uFF09</h3>");
+          out.push(`<p class="small">${escHtml(flying.method)}</p>`);
+          out.push('<table class="ftab"><colgroup><col style="width:17%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:27%"></colgroup><tr><th>\u5BAE\u4F4D\uFF08\u5BAE\u5E72\uFF09</th><th>\u98DB\u5316\u797F</th><th>\u98DB\u5316\u6B0A</th><th>\u98DB\u5316\u79D1</th><th>\u98DB\u5316\u5FCC</th><th>\u53D7\u98DB\u5165</th></tr>');
+          for (const fp of flying.palaces) {
+            const cell = (m) => {
+              const f = fp.flies.find((x) => x.mutagen === m);
+              return f ? `${f.star}\u2192${f.toPalace}${f.self ? "\uFF08\u81EA\u5316\uFF09" : ""}` : "\u2014";
+            };
+            const incoming = fp.incoming.length ? fp.incoming.map((i) => `${i.fromPalace}\u5316${i.mutagen}\uFF08${i.star}\uFF09`).join("\u3001") : "\u2014";
+            out.push(`<tr><td>${escHtml(fp.palace)}\uFF08${escHtml(fp.heavenlyStem)}${escHtml(fp.branch)}\uFF09</td><td>${escHtml(cell("\u797F"))}</td><td>${escHtml(cell("\u6B0A"))}</td><td>${escHtml(cell("\u79D1"))}</td><td>${escHtml(cell("\u5FCC"))}</td><td>${escHtml(incoming)}</td></tr>`);
+          }
+          out.push("</table>");
+        }
+        return out.join("\n");
+      }
+      function sectionBazi(chart, judgement) {
+        const b = chart.bazi;
+        const out = [];
+        out.push("<h2>\u4E09\u3001\u5B8C\u6574\u516B\u5B57\u547D\u76E4</h2>");
+        const orderP = [["year", "\u5E74\u67F1"], ["month", "\u6708\u67F1"], ["day", "\u65E5\u67F1"], ["time", "\u6642\u67F1"]];
+        out.push("<table><tr><th></th>" + orderP.map(([, l]) => `<th>${l}</th>`).join("") + "</tr>");
+        const rowOf = (label, fn) => `<tr><th>${label}</th>${orderP.map(([k]) => `<td>${fn(b.pillars[k])}</td>`).join("")}</tr>`;
+        out.push(rowOf("\u5E72\u652F", (p) => escHtml(p.ganZhi)));
+        out.push(rowOf("\u5929\u5E72\u5341\u795E", (p) => escHtml(p.shiShenGan)));
+        out.push(rowOf("\u85CF\u5E72\uFF08\u5341\u795E\uFF09", (p) => p.hideGan.map((g, i) => `${escHtml(g)}\uFF08${escHtml(p.shiShenZhi[i] || "")}\uFF09`).join("<br>")));
+        out.push(rowOf("\u7D0D\u97F3", (p) => escHtml(p.naYin)));
+        out.push(rowOf("\u5341\u4E8C\u9577\u751F\uFF08\u5730\u52E2\uFF09", (p) => escHtml(p.diShi)));
+        out.push("</table>");
+        out.push(`<p>\u65E5\u4E3B\uFF1A<b>${escHtml(b.dayMaster.gan)}${escHtml(b.dayMaster.wuxing)}</b>\uFF08${escHtml(b.dayMaster.yinYang)}\uFF09\u30FB\u547D\u5BAE ${escHtml(b.mingGong)}\u30FB\u8EAB\u5BAE ${escHtml(b.shenGong)}\u30FB\u80CE\u5143 ${escHtml(b.taiYuan)}\u30FB\u80CE\u606F ${escHtml(b.taiXi)}</p>`);
+        const wxStr = (o) => Object.entries(o).map(([k, v]) => `${k}${v}`).join("\u3001");
+        out.push("<h3>\u4E94\u884C\u5206\u5E03</h3>");
+        out.push(`<p>\u53E3\u5F91A\uFF08\u5929\u5E72\uFF0B\u5730\u652F\u672C\u6C23\uFF09\uFF1A${escHtml(wxStr(b.wuxing.stemAndBranchMainQi))}<br>\u53E3\u5F91B\uFF08\u5929\u5E72\uFF0B\u5168\u90E8\u85CF\u5E72\uFF09\uFF1A${escHtml(wxStr(b.wuxing.stemAndAllHideGan))}<br><span class="small">${escHtml(b.wuxing.method)}</span></p>`);
+        if (b.relations && (b.relations.stems.length || b.relations.branches.length)) {
+          out.push("<h3>\u5E72\u652F\u5408\u6C96\u5211\u5BB3</h3>");
+          for (const r of [...b.relations.stems, ...b.relations.branches]) out.push(`<p class="item">${escHtml(r.type)}\uFF1A${escHtml(r.pair)}</p>`);
+        }
+        if (b.shenSha && b.shenSha.list.length) {
+          out.push("<h3>\u795E\u715E</h3><table><tr><th>\u795E\u715E</th><th>\u6240\u5728</th><th>\u67E5\u8868\u4F9D\u64DA</th></tr>");
+          for (const s of b.shenSha.list) out.push(`<tr><td>${escHtml(s.name)}</td><td>${escHtml(s.at)}</td><td>${escHtml(s.basis)}</td></tr>`);
+          out.push("</table>");
+          out.push(`<p class="small">${escHtml(b.shenSha.note)}</p>`);
+        }
+        if (judgement) {
+          const j = judgement;
+          out.push("<h3>\u5224\u65B7\u5C64\uFF1A\u65E5\u4E3B\u5F37\u5F31\uFF08\u7CFB\u7D71\u5224\u65B7\u8207\u4F9D\u64DA\uFF09</h3>");
+          out.push(`<p>\u7D50\u8AD6\uFF1A<b>${escHtml(j.strength.verdict)}</b>\uFF08\u6276\u6291\u91CF\u5316\u8A55\u5206\u7E3D\u5206 ${j.strength.total}\uFF09</p>`);
+          out.push("<table><tr><th>\u8A55\u5206\u9805</th><th>\u5206\u6578</th><th>\u4F9D\u64DA</th></tr>");
+          for (const c of j.strength.components) out.push(`<tr><td>${escHtml(c.name)}</td><td>${c.score}</td><td>${escHtml(c.basis)}</td></tr>`);
+          out.push("</table>");
+          out.push(`<p class="small">\u65B9\u6CD5\uFF1A${escHtml(j.strength.method)}<br>\u6D41\u6D3E\uFF1A${escHtml(j.strength.school)}<br>\u4E0D\u78BA\u5B9A\u6027\uFF1A${escHtml(j.strength.uncertainty)}${j.strength.extremeNote ? `<br>${escHtml(j.strength.extremeNote)}` : ""}</p>`);
+          out.push("<h3>\u5224\u65B7\u5C64\uFF1A\u683C\u5C40\uFF08\u7CFB\u7D71\u5224\u65B7\u8207\u4F9D\u64DA\uFF09</h3>");
+          out.push(`<p>\u7D50\u8AD6\uFF1A<b>${escHtml(j.pattern.name)}</b></p>`);
+          out.push(`<p>\u4F9D\u64DA\uFF1A${escHtml(j.pattern.basis)}<br><span class="small">\u65B9\u6CD5\uFF1A${escHtml(j.pattern.method)}<br>\u6D41\u6D3E\uFF1A${escHtml(j.pattern.school)}<br>\u4E0D\u78BA\u5B9A\u6027\uFF1A${escHtml(j.pattern.uncertainty)}</span></p>`);
+          out.push("<h3>\u5224\u65B7\u5C64\uFF1A\u559C\u7528\u795E\u65B9\u5411\uFF08\u7CFB\u7D71\u5224\u65B7\u8207\u4F9D\u64DA\uFF09</h3>");
+          out.push(`<p>\u559C\u7528\uFF1A${j.favorable.favorable.map((f) => `${escHtml(f.wuxing)}\uFF08${escHtml(f.role)}\uFF1A${escHtml(f.reason)}\uFF09`).join("\uFF1B") || "\u2014"}</p>`);
+          out.push(`<p>\u5FCC\uFF1A${j.favorable.unfavorable.map((f) => `${escHtml(f.wuxing)}\uFF08${escHtml(f.role)}\uFF1A${escHtml(f.reason)}\uFF09`).join("\uFF1B") || "\u2014"}</p>`);
+          out.push(`<p class="small">\u63A8\u5C0E\uFF1A${escHtml(j.favorable.rationale)}<br>\u65B9\u6CD5\uFF1A${escHtml(j.favorable.method)}<br>\u6D41\u6D3E\uFF1A${escHtml(j.favorable.school)}<br>\u4E0D\u78BA\u5B9A\u6027\uFF1A${escHtml(j.favorable.uncertainty)}</p>`);
+        }
+        return out.join("\n");
+      }
+      function sectionFortune(chart, timeline) {
+        const b = chart.bazi;
+        const z = chart.ziwei;
+        const out = [];
+        out.push("<h2>\u56DB\u3001\u904B\u52E2\u8CC7\u6599</h2>");
+        out.push("<h3>\u7D2B\u5FAE\u5927\u9650\uFF08\u5341\u4E8C\u5BAE\u5927\u9650\u6B72\u6578\u8207\u8F49\u63DB\uFF09</h3>");
+        out.push("<table><tr><th>\u5927\u9650\u6B72\u6578</th><th>\u5BAE\u4F4D</th><th>\u5927\u9650\u5E72\u652F</th></tr>");
+        const byRange = [...z.palaces].sort((a, c) => a.decadal.range[0] - c.decadal.range[0]);
+        for (const p of byRange) out.push(`<tr><td>${p.decadal.range[0]}\u2013${p.decadal.range[1]} \u6B72</td><td>${escHtml(p.name)}\uFF08${escHtml(p.earthlyBranch)}\uFF09</td><td>${escHtml(p.decadal.heavenlyStem)}${escHtml(p.decadal.earthlyBranch)}</td></tr>`);
+        out.push("</table>");
+        out.push("<h3>\u516B\u5B57\u5927\u904B</h3>");
+        out.push(`<p>\u65B9\u5411\uFF1A${escHtml(b.luck.direction)}\uFF08${escHtml(b.luck.directionRule)}\uFF09<br>\u8D77\u904B\uFF1A\u51FA\u751F\u5F8C ${b.luck.startOffset.years} \u5E74 ${b.luck.startOffset.months} \u6708 ${b.luck.startOffset.days} \u65E5\uFF08\u8D77\u904B\u65E5\u671F ${escHtml(b.luck.startSolarDate)}\uFF09<br><span class="small">${escHtml(b.luck.method)}</span></p>`);
+        out.push("<table><tr><th>\u5927\u904B\u5E72\u652F</th><th>\u6B72\u6578</th><th>\u5E74\u4EFD</th></tr>");
+        for (const d of b.luck.daYun) out.push(`<tr><td>${escHtml(d.ganZhi)}</td><td>${d.startAge}\u2013${d.endAge} \u6B72</td><td>${d.startYear}\u2013${d.endYear}</td></tr>`);
+        out.push("</table>");
+        if (timeline) {
+          out.push(`<h3>\u672A\u4F86\u5341\u5E74\u9010\u5E74\u6D41\u5E74\uFF08${timeline.fromYear}\u2013${timeline.toYear}\uFF09</h3>`);
+          out.push(`<p class="small">\u53D6\u6A23\u65B9\u6CD5\uFF1A${escHtml(timeline.method)}</p>`);
+          out.push("<h4>\u516B\u5B57\u6D41\u5E74</h4>");
+          out.push("<table><tr><th>\u5E74\u4EFD</th><th>\u865B\u6B72</th><th>\u516B\u5B57\u6D41\u5E74</th><th>\u6D41\u5E74\u5341\u795E\uFF08\u5E72\uFF0F\u652F\u672C\u6C23\uFF09</th><th>\u6240\u5C6C\u5927\u904B</th></tr>");
+          for (const y of timeline.years) {
+            out.push(`<tr><td>${y.year}</td><td>${y.nominalAge ?? "\u2014"}</td><td>${escHtml(y.bazi.ganZhi)}</td><td>${escHtml(y.bazi.shiShenGan)}\uFF0F${escHtml(y.bazi.shiShenZhiMain)}</td><td>${y.bazi.dayun ? `${escHtml(y.bazi.dayun.ganZhi)}\uFF08${y.bazi.dayun.startAge}\u2013${y.bazi.dayun.endAge} \u6B72\uFF09` : "\u2014"}</td></tr>`);
+          }
+          out.push("</table>");
+          out.push("<h4>\u7D2B\u5FAE\u6D41\u5E74\uFF08\u5927\u9650\uFF0F\u6D41\u5E74\u5BAE\uFF0F\u6D41\u5E74\u56DB\u5316\uFF09</h4>");
+          out.push("<table><tr><th>\u5E74\u4EFD</th><th>\u7D2B\u5FAE\u5927\u9650\u5BAE</th><th>\u7D2B\u5FAE\u6D41\u5E74\u5BAE</th><th>\u6D41\u5E74\u56DB\u5316\uFF08\u661F\u2192\u5165\u672C\u547D\u5BAE\uFF09</th></tr>");
+          for (const y of timeline.years) {
+            const mut = y.ziwei.yearlyMutagens.length ? y.ziwei.yearlyMutagens.map((m) => `\u5316${escHtml(m.kind)}\uFF1A${escHtml(m.star)}\u2192${escHtml(m.natalPalace || "\u2014")}`).join("\uFF1B") : "\u2014";
+            out.push(`<tr><td>${y.year}</td><td>${escHtml(y.ziwei.decadalPalace || "\u2014")}${y.ziwei.decadalRange ? `\uFF08${y.ziwei.decadalRange[0]}\u2013${y.ziwei.decadalRange[1]} \u6B72\uFF09` : ""}</td><td>${escHtml(y.ziwei.yearlyPalace || "\u2014")}</td><td>${mut}</td></tr>`);
+          }
+          out.push("</table>");
+          out.push(`<p class="small">\u6D41\u5E74\u5206\u754C\uFF1A${escHtml(timeline.years[0] ? timeline.years[0].bazi.divideRule : "")}\uFF1B\u7D2B\u5FAE\u6D41\u5E74\uFF0F\u5927\u9650\u4EE5 iztro horoscope \u4F9D\u672C\u76E4\u6D41\u6D3E\u8A2D\u5B9A\u63A8\u5F97\u3002</p>`);
+          for (const c of timeline.cautions) out.push(`<p class="small">\u203B ${escHtml(c)}</p>`);
+        }
+        return out.join("\n");
+      }
+      function sectionInterpretation(interpretation) {
+        const out = [];
+        out.push("<h2>\u4E94\u3001\u7CFB\u7D71\u5B8C\u6574\u89E3\u8B80\u5831\u544A\uFF08\u898F\u5247\u5F0F\u89E3\u8B80\uFF0C\u50C5\u4F9B AI \u8F14\u52A9\u53C3\u8003\uFF09</h2>");
+        if (!interpretation) {
+          out.push("<p>\uFF08\u672C\u8CC7\u6599\u5305\u672A\u5305\u542B\u7CFB\u7D71\u89E3\u8B80\uFF09</p>");
+          return out.join("\n");
+        }
+        const j = interpretation.judgement;
+        out.push(`<p>\u5224\u65B7\u5C64\u6458\u8981\uFF1A\u65E5\u4E3B\u5F37\u5F31 <b>${escHtml(j.strength.verdict)}</b>\uFF08\u8A55\u5206 ${j.strength.total}\uFF09\uFF1B\u683C\u5C40 <b>${escHtml(j.pattern.name)}</b>\uFF1B\u559C\u7528\u65B9\u5411\uFF1A${j.favorable.favorable.map((f) => `${escHtml(f.wuxing)}\uFF08${escHtml(f.role)}\uFF09`).join("\u3001") || "\u2014"}\u3002\u5224\u65B7\u4F9D\u64DA\u5168\u6587\u898B\u7B2C\u4E09\u90E8\u5206\u3002</p>`);
+        out.push(`<p class="small">${escHtml(interpretation.method)}</p>`);
+        for (const t of interpretation.topics) {
+          const items = [...t.ziwei, ...t.bazi];
+          if (!items.length) continue;
+          out.push(`<h3>${escHtml(t.topic)}</h3>`);
+          for (const it of items) {
+            out.push(`<div class="item">${escHtml(it.text)}<div class="meta">\uFF3B${escHtml(it.system)}\u30FB${escHtml(it.kind)}\uFF3D\u898F\u5247\uFF1A${escHtml(it.rule)}\uFF5C\u51FA\u8655\uFF1A${escHtml(it.source)}</div></div>`);
+          }
+        }
+        if (interpretation.extraZiweiItems && interpretation.extraZiweiItems.length) {
+          out.push("<h3>\u751F\u5E74\u56DB\u5316\u88DC\u5217\uFF08\u672A\u6B78\u5165\u516D\u4E3B\u984C\u7684\u5BAE\u4F4D\uFF09</h3>");
+          for (const it of interpretation.extraZiweiItems) {
+            out.push(`<div class="item">${escHtml(it.text)}<div class="meta">\u898F\u5247\uFF1A${escHtml(it.rule)}\uFF5C\u51FA\u8655\uFF1A${escHtml(it.source)}</div></div>`);
+          }
+        }
+        if (interpretation.synthesis && interpretation.synthesis.length) {
+          out.push("<h3>\u7D2B\u5FAE\u8207\u516B\u5B57\u547C\u61C9\uFF0F\u5DEE\u7570\u6574\u7406</h3>");
+          for (const s of interpretation.synthesis) {
+            out.push(`<div class="item">\u3010${escHtml(s.topic)}\u30FB${escHtml(s.relation)}\u3011${escHtml(s.dimension)}\uFF1A\u7D2B\u5FAE\u2014\u2014${escHtml(s.ziwei.tag)}\uFF08${escHtml(s.ziwei.basis)}\uFF09\uFF1B\u516B\u5B57\u2014\u2014${escHtml(s.bazi.tag)}\uFF08${escHtml(s.bazi.basis)}\uFF09\u3002${escHtml(s.note)}</div>`);
+          }
+        }
+        if (interpretation.shenShaNotes && interpretation.shenShaNotes.length) {
+          out.push("<h3>\u795E\u715E\u89E3\u8B80</h3>");
+          for (const it of interpretation.shenShaNotes) {
+            out.push(`<div class="item">${escHtml(it.text)}<div class="meta">\u898F\u5247\uFF1A${escHtml(it.rule)}\uFF5C\u51FA\u8655\uFF1A${escHtml(it.source)}</div></div>`);
+          }
+        }
+        for (const c of interpretation.cautions) out.push(`<p class="small">\u203B ${escHtml(c)}</p>`);
+        return out.join("\n");
+      }
+      function buildAiPack2(input) {
+        const { chart, interpretation, flyingStars, timeline, showName, displayVersion } = input || {};
+        if (!chart || !chart.ziwei || !chart.bazi) throw new Error("buildAiPack \u9700\u8981 buildChart \u7684\u8F38\u51FA\u7269\u4EF6");
+        const version = displayVersion || "2.2.0";
+        const rawName = chart.profile.name || "";
+        const displayName = showName && rawName ? rawName : "\u547D\u76E4\u672C\u4EBA\uFF08\u59D3\u540D\u96B1\u85CF\uFF09";
+        const out = [];
+        out.push("<!DOCTYPE html>");
+        out.push('<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">');
+        out.push(`<title>AI \u5B8C\u6574\u89E3\u8B80\u8CC7\u6599\u5305\uFF5C${escHtml(displayName)}\uFF5C\u7D2B\u5FAE\u6597\u6578\u8207\u516B\u5B57\u547D\u7406\u5206\u6790\u7CFB\u7D71</title>`);
+        out.push(`<style>
+  body{font-family:"Noto Sans TC",sans-serif;color:#222;margin:0;padding:24px;line-height:1.55}
+  h1{font-size:22px;color:#B33A3A} h2{font-size:17px;color:#B33A3A;border-bottom:2px solid #E3D7B8;padding-bottom:4px;margin-top:28px}
+  h3{font-size:15px;margin:16px 0 6px} table{border-collapse:collapse;width:100%;margin:8px 0}
+  th,td{border:1px solid #D8CDB2;padding:5px 8px;font-size:13px;vertical-align:top;text-align:left}
+  th{background:#F7F1E1}.board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
+  .pal{border:1px solid #D8CDB2;padding:6px;min-height:96px}.pal .pn{color:#B33A3A;font-weight:600}
+  .center{border:1px solid #D8CDB2;padding:10px;background:#FDFBF5;text-align:center}
+  .center .cn{font-size:18px;color:#B33A3A;font-weight:600}.center .warn{color:#b03a2e}
+  .pal .gz{float:right;color:#666}.pal .mj{font-size:16px}.pal .mn{font-size:12px;color:#555}
+  .pal .ft{font-size:11px;color:#888}.mut{color:#b03a2e}.small{font-size:12px;color:#666}
+  .item{margin:6px 0}.meta{font-size:12px;color:#777}
+  .prompt{border:2px solid #B33A3A;background:#FDFBF5;padding:14px 16px;white-space:pre-wrap;font-size:14px;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+  .notice{border:1px solid #D8CDB2;background:#F7F1E1;padding:10px 14px;font-size:13px}
+  .foot{margin-top:36px;border-top:1px solid #D8CDB2;padding-top:10px;text-align:center;color:#777;font-size:12px;line-height:1.7}
+  .tbl-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+  .privacy-badge{display:inline-block;border:1.5px solid #B33A3A;background:#F7F1E1;color:#B33A3A;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin:10px 0 2px}
+  @media screen and (max-width:640px){body{padding:16px}h1{font-size:19px}table{min-width:560px}.ptab,.ftab{min-width:680px}.kv,.kv tbody,.kv tr,.kv th,.kv td{display:block;width:auto;min-width:0;box-sizing:border-box}.kv tr{border:1px solid #D8CDB2;border-bottom:none}.kv tr:last-child{border-bottom:1px solid #D8CDB2}.kv th,.kv td{border:none}.kv th{padding-bottom:0}.kv td{padding-top:2px}}
+  .ptab,.ftab{table-layout:fixed}
+  .ptab th,.ptab td,.ftab th,.ftab td{padding:4px 5px;overflow-wrap:break-word}
+  @page{size:A4;margin:12mm}
+  @media print{body{margin:0;padding:0}h2{break-after:avoid}.pal,.item{break-inside:avoid}.prompt{break-inside:avoid}.tbl-scroll{overflow:visible}}
+  </style></head><body>`);
+        out.push(`<h1>AI \u5B8C\u6574\u89E3\u8B80\u8CC7\u6599\u5305\uFF1A${escHtml(displayName)}\uFF08${chart.profile.gender === "male" ? "\u7537" : "\u5973"}\u547D\uFF09</h1>`);
+        const nameShown = !!(showName && rawName);
+        out.push(`<div class="privacy-badge">${nameShown ? "\u59D3\u540D\u5DF2\u986F\u793A" : "\u59D3\u540D\u96B1\u85CF\u4E2D\uFF08\u59D3\u540D\u5DF2\u96B1\u85CF\uFF09"}\uFF5C\u672C\u6587\u4EF6\u7531\u88DD\u7F6E\u7AEF\u7522\u751F</div>`);
+        out.push('<div class="notice"><b>\u4F7F\u7528\u65B9\u5F0F</b>\uFF1A\u5C07\u672C\u6587\u4EF6\u4EE5\u700F\u89BD\u5668\u5217\u5370\u53E6\u5B58\u70BA PDF \u5F8C\uFF0C\u9023\u540C\u7B2C\u516D\u90E8\u5206\u7684\u300CAI \u6DF1\u5EA6\u89E3\u8B80\u63D0\u793A\u8A5E\u300D\u4E00\u4F75\u63D0\u4F9B\u7D66 AI\uFF08ChatGPT\uFF0FClaude\uFF0FGemini \u7B49\uFF09\uFF0C\u5373\u53EF\u9032\u884C\u7368\u7ACB\u89E3\u8B80\u3002\u672C\u8CC7\u6599\u5305\u6240\u6709\u5167\u5BB9\u7686\u70BA\u53EF\u9078\u53D6\u6587\u5B57\uFF08\u975E\u5716\u7247\uFF09\uFF0C\u5341\u4E8C\u5BAE\u76E4\u9762\u9664\u8996\u89BA\u5448\u73FE\u5916\u53E6\u9644\u7D50\u69CB\u5316\u8868\u683C\uFF0C\u8ACB\u4EE5\u7D50\u69CB\u5316\u8868\u683C\u70BA\u89E3\u6790\u4E3B\u4F9D\u64DA\u3002<br><b>\u96B1\u79C1\u63D0\u9192</b>\uFF1A\u51FA\u751F\u8CC7\u6599\u5C6C\u500B\u4EBA\u8CC7\u6599\uFF0C\u4E0A\u50B3\u81F3\u5916\u90E8 AI \u670D\u52D9\u524D\u8ACB\u81EA\u884C\u8A55\u4F30\u8A72\u670D\u52D9\u7684\u96B1\u79C1\u653F\u7B56\uFF1B\u672C\u8CC7\u6599\u5305\u7531\u4F7F\u7528\u8005\u88DD\u7F6E\u7AEF\u7522\u751F\uFF0C\u7522\u751F\u904E\u7A0B\u4E0D\u7D93\u4EFB\u4F55\u4F3A\u670D\u5668\u3002</div>');
+        out.push(sectionBasics(chart, displayName));
+        out.push(sectionZiwei(chart, flyingStars, displayName));
+        out.push(sectionBazi(chart, interpretation ? interpretation.judgement : null));
+        out.push(sectionFortune(chart, timeline));
+        out.push(sectionInterpretation(interpretation));
+        out.push("<h2>\u516D\u3001AI \u6DF1\u5EA6\u89E3\u8B80\u63D0\u793A\u8A5E</h2>");
+        out.push('<p class="small">\u5C07\u672C\u8CC7\u6599\u5305\u63D0\u4F9B\u7D66 AI \u6642\uFF0C\u8ACB\u4E00\u4F75\u8CBC\u4E0A\u4EE5\u4E0B\u63D0\u793A\u8A5E\uFF1A</p>');
+        out.push(`<div class="prompt">${escHtml(AI_PROMPT)}</div>`);
+        out.push(`<div class="foot">${escHtml(FOOTER_BRAND)}<br>\xA9 2026 Wayne. All Rights Reserved.<br>\u7D2B\u5FAE\u6597\u6578\u8207\u516B\u5B57\u547D\u7406\u5206\u6790\u7CFB\u7D71\uFF5Cv${escHtml(version)}<br>\u672C\u7CFB\u7D71\u50C5\u4F9B\u50B3\u7D71\u547D\u7406\u7814\u7A76\u3001\u6587\u5316\u4EA4\u6D41\u53CA\u5A1B\u6A02\u53C3\u8003\u3002${escHtml(chart.disclaimer || "")}</div>`);
+        out.push("</body></html>");
+        const html = out.join("\n").replace(/<table[\s\S]*?<\/table>/g, (m) => `<div class="tbl-scroll">${m}</div>`);
+        const base = showName && rawName ? rawName.replace(/[\\/:*?"<>|]/g, "_") : "\u547D\u76E4";
+        return { format: "ai-pack", filename: `ziwei-bazi-ai-pack-${base}.html`, mime: "text/html", content: html };
+      }
+      module.exports = { buildAiPack: buildAiPack2, AI_PROMPT, FOOTER_BRAND };
     }
   });
 
@@ -36845,9 +37265,9 @@
     }
   });
 
-  // v21/crypto-shim.js
+  // v22/crypto-shim.js
   var require_crypto_shim = __commonJS({
-    "v21/crypto-shim.js"(exports, module) {
+    "v22/crypto-shim.js"(exports, module) {
       "use strict";
       function randomUUID() {
         const c = globalThis.crypto;
@@ -36866,9 +37286,9 @@
     }
   });
 
-  // v21/storage-browser.js
+  // v22/storage-browser.js
   var require_storage_browser = __commonJS({
-    "v21/storage-browser.js"(exports, module) {
+    "v22/storage-browser.js"(exports, module) {
       "use strict";
       var memoryFallback = /* @__PURE__ */ new Map();
       var persistent = true;
@@ -37034,128 +37454,14 @@
     }
   });
 
-  // src/stage2/settings-meta.js
-  var require_settings_meta = __commonJS({
-    "src/stage2/settings-meta.js"(exports, module) {
-      "use strict";
-      var { DEFAULT_SETTINGS } = require_settings();
-      var SETTINGS_META = [
-        {
-          key: "ziHourDayDivide",
-          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
-          label: "\u5B50\u6642\u63DB\u65E5\uFF08\u516B\u5B57\u65E5\u67F1\uFF09",
-          type: "enum",
-          options: [
-            { value: "sect1", label: "\u5B50\u521D\u63DB\u65E5\uFF08sect1\uFF09" },
-            { value: "sect2", label: "\u5B50\u6B63\u63DB\u65E5\uFF08sect2\uFF09" }
-          ],
-          description: "sect1\uFF1A23:00 \u8D77\u65E5\u67F1\u9032\u4F4D\u6B21\u65E5\uFF0C\u65E5\u5E72\u8207\u6642\u5E72\u540C\u6E90\u3002sect2\uFF1A\u65E5\u67F1\u4EE5 00:00 \u63DB\u65E5\uFF0C\u4F46\u665A\u5B50\u6642\u6642\u5E72\u5148\u4EE5\u6B21\u65E5\u65E5\u5E72\u63A8\u5C0E\uFF08\u51FD\u5F0F\u5EAB\u9810\u8A2D\uFF09\u3002\u5169\u6D3E\u4E26\u5B58\uFF0C\u6545\u505A\u958B\u95DC\u3002"
-        },
-        {
-          key: "baziYearDivide",
-          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
-          label: "\u516B\u5B57\u5E74\u67F1\u5206\u754C",
-          type: "enum",
-          options: [
-            { value: "lichun", label: "\u7ACB\u6625\u70BA\u754C\uFF08\u5B50\u5E73\u4E3B\u6D41\uFF09" },
-            { value: "lunarNewYear", label: "\u8FB2\u66C6\u6B63\u6708\u521D\u4E00\uFF08\u6C11\u4FD7\u5E74\uFF09" }
-          ],
-          description: "\u9078\u6C11\u4FD7\u5E74\u6642\uFF0C\u5E74\u67F1\u6539\u4EE5\u8FB2\u66C6\u5E74\u5E72\u652F\u91CD\u5EFA\uFF0C\u4E26\u540C\u6B65\u91CD\u7B97\u5E74\u67F1\u884D\u751F\uFF08\u5341\u795E\uFF0F\u85CF\u5E72\uFF0F\u7D0D\u97F3\uFF0F\u5927\u904B\u65B9\u5411\u7B49\uFF09\u3002"
-        },
-        {
-          key: "useTrueSolarTime",
-          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
-          label: "\u771F\u592A\u967D\u6642\u4FEE\u6B63",
-          type: "boolean",
-          description: "\u4F9D\u51FA\u751F\u5730\u7D93\u5EA6\uFF0B\u5747\u6642\u5DEE\uFF08Cooper \u8FD1\u4F3C\u5F0F\uFF0C\u8AA4\u5DEE\u7D04 \xB11 \u5206\u9418\uFF0C\u7B49\u7D1A B\uFF09\u4FEE\u6B63\u9418\u8868\u6642\u9593\uFF1B\u555F\u7528\u6642\u5FC5\u9808\u63D0\u4F9B\u51FA\u751F\u5730\u7D93\u5EA6\u3002"
-        },
-        {
-          key: "birthLongitude",
-          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
-          label: "\u51FA\u751F\u5730\u7D93\u5EA6",
-          type: "longitude",
-          description: "\u6771\u7D93\u70BA\u6B63\uFF08\u53F0\u5317\u7D04 121.56\uFF09\u3002\u771F\u592A\u967D\u6642\u555F\u7528\u6642\u5FC5\u586B\uFF0C\u7BC4\u570D -180\uFF5E180\u3002"
-        },
-        {
-          key: "inputTimezoneOffsetMinutes",
-          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
-          label: "\u8F38\u5165\u6642\u5340\uFF08UTC \u504F\u79FB\u5206\u9418\uFF09",
-          type: "offset",
-          description: "\u51FA\u751F\u6642\u9593\u6240\u5C6C\u6642\u5340\uFF1A\u53F0\u7063 480\u3001\u65E5\u672C 540\u3001UTC 0\u3002\u7CFB\u7D71\u6703\u63DB\u7B97\u81F3\u57FA\u6E96\u6642\u5340\uFF08Asia/Taipei\uFF09\u5F8C\u6392\u76E4\u3002"
-        },
-        {
-          key: "baseTimezoneOffsetMinutes",
-          group: "\u66C6\u6CD5\uFF0F\u516B\u5B57",
-          label: "\u6392\u76E4\u57FA\u6E96\u6642\u5340",
-          type: "fixed",
-          description: "\u56FA\u5B9A 480\uFF08Asia/Taipei, UTC+8\uFF09\uFF0C\u672C\u7248\u4E0D\u958B\u653E\u8B8A\u66F4\uFF1A\u66C6\u6CD5\u51FD\u5F0F\u5EAB\u7684\u7BC0\u6C23\u8868\u4EE5 +8 \u7246\u9418\u89E3\u8B80\uFF0C\u8B8A\u66F4\u57FA\u6E96\u6703\u9020\u6210\u6642\u523B\u8207\u7BC0\u6C23\u8868\u4E0D\u4E00\u81F4\u800C\u7FFB\u76E4\u3002"
-        },
-        {
-          key: "ziweiYearDivide",
-          group: "\u7D2B\u5FAE\u6597\u6578",
-          label: "\u7D2B\u5FAE\u5E74\u5206\u754C",
-          type: "enum",
-          options: [
-            { value: "normal", label: "\u8FB2\u66C6\u6B63\u6708\u521D\u4E00\uFF08\u7D2B\u5FAE\u4E3B\u6D41\uFF09" },
-            { value: "exact", label: "\u7CBE\u78BA\u7ACB\u6625\u6642\u523B" }
-          ],
-          description: "exact \u6A21\u5F0F\u5DF2\u4FEE\u6B63 iztro \u50C5\u4EE5\u65E5\u671F\u5207\u63DB\u7684\u8AA4\u5DEE\uFF1A\u5E74\u67F1\u4F9D\u7CBE\u78BA\u7ACB\u6625\u6642\u523B\u3001\u6708\u67F1\u4F9D\u7BC0\u6C23\u7CBE\u78BA\u6708\u67F1\uFF0C\u8207\u516B\u5B57\u7ACB\u6625\u53E3\u5F91\u4E00\u81F4\uFF08\u4FEE\u6B63\u7559\u75D5\u65BC\u6392\u76E4\u8F38\u51FA\uFF09\u3002"
-        },
-        {
-          key: "ziweiDayDivide",
-          group: "\u7D2B\u5FAE\u6597\u6578",
-          label: "\u7D2B\u5FAE\u665A\u5B50\u6642\u65E5\u754C",
-          type: "enum",
-          options: [
-            { value: "forward", label: "\u665A\u5B50\u6642\u6B78\u6B21\u65E5" },
-            { value: "current", label: "\u665A\u5B50\u6642\u6B78\u7576\u65E5" }
-          ],
-          description: "23:00\u201323:59 \u51FA\u751F\u6642\uFF0C\u7D2B\u5FAE\u6392\u76E4\u65E5\u754C\u7684\u6D41\u6D3E\u5DEE\u7570\u3002"
-        },
-        {
-          key: "ziweiAlgorithm",
-          group: "\u7D2B\u5FAE\u6597\u6578",
-          label: "\u7D2B\u5FAE\u5B89\u661F\u6CD5",
-          type: "enum",
-          options: [
-            { value: "default", label: "\u9810\u8A2D\u5B89\u661F\u6CD5" },
-            { value: "zhongzhou", label: "\u4E2D\u5DDE\u6D3E" }
-          ],
-          description: "\u4E2D\u5DDE\u6D3E\u7684\u5B89\u661F\u8207\u56DB\u5316\u8868\u8207\u9810\u8A2D\u6CD5\u6709\u5DEE\u7570\uFF0C\u98DB\u661F\u56DB\u5316\u8868\u6703\u8DDF\u96A8\u672C\u8A2D\u5B9A\u63A8\u5C0E\u3002"
-        },
-        {
-          key: "ziweiFixLeap",
-          group: "\u7D2B\u5FAE\u6597\u6578",
-          label: "\u958F\u6708\u5B89\u547D\u5BAE",
-          type: "boolean",
-          description: "\u958B\uFF1A\u958F\u6708\u5206\u534A\u2014\u20141\u201315 \u65E5\u4EE5\u672C\u6708\u5B89\u661F\u300116 \u65E5\u8D77\u4EE5\u4E0B\u6708\u5B89\u661F\uFF08\u50B3\u7D71\u958F\u6708\u904E\u534A\u6D3E\uFF09\u3002\u95DC\uFF1A\u958F\u6708\u6574\u6708\u4EE5\u672C\u6708\u6708\u6578\u5B89\u661F\u3002"
-        },
-        {
-          key: "ziweiAgeDivide",
-          group: "\u7D2B\u5FAE\u6597\u6578",
-          label: "\u5C0F\u9650\u5206\u754C",
-          type: "enum",
-          options: [
-            { value: "normal", label: "\u4EE5\u751F\u65E5\u8D77\u7B97" },
-            { value: "birthday", label: "\u4EE5\u8FB2\u66C6\u751F\u65E5\u70BA\u754C" }
-          ],
-          description: "\u5C0F\u9650\u5E74\u9F61\u5206\u754C\u7684\u6D41\u6D3E\u5DEE\u7570\u3002"
-        }
-      ];
-      function settingsMeta2() {
-        return SETTINGS_META.map((m) => ({ ...m, defaultValue: DEFAULT_SETTINGS[m.key] }));
-      }
-      module.exports = { SETTINGS_META, settingsMeta: settingsMeta2 };
-    }
-  });
-
-  // v21/entry.js
+  // v22/entry.js
   var { buildChart } = require_chart();
   var { interpretChart } = require_interpret();
   var { buildFortune, buildTimeline } = require_fortune();
   var { buildSynastry } = require_synastry();
   var { buildFamilyCompare } = require_family();
   var { buildExport } = require_export();
+  var { buildAiPack } = require_ai_pack();
   var { computeFlying } = require_flying2();
   var { compareHours } = require_hours();
   var { createProfileService } = require_profiles();
@@ -37164,7 +37470,7 @@
   var profiles = createProfileService("ziwei-bazi-profiles-v1");
   globalThis.ZiweiEngine = {
     /** 網頁適配版版號（引擎核心版號仍為 package.json 的 2.0.0，見 chart.js ENGINE_VERSIONS）。 */
-    webVersion: "2.1.0",
+    webVersion: "2.2.0",
     buildChart,
     interpretChart,
     buildFortune,
@@ -37172,6 +37478,7 @@
     buildSynastry,
     buildFamilyCompare,
     buildExport,
+    buildAiPack,
     computeFlying,
     compareHours,
     settingsMeta,
