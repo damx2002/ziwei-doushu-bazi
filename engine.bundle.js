@@ -37142,17 +37142,21 @@
   .prompt{border:2px solid #B33A3A;background:#FDFBF5;padding:14px 16px;white-space:pre-wrap;font-size:14px;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere;word-break:break-word}
   .notice{border:1px solid #D8CDB2;background:#F7F1E1;padding:10px 14px;font-size:13px}
   .foot{margin-top:36px;border-top:1px solid #D8CDB2;padding-top:10px;text-align:center;color:#777;font-size:12px;line-height:1.7}
+  .pack-toolbar{border:1.5px solid #B33A3A;background:#FDFBF5;padding:12px 14px;margin:12px 0;border-radius:8px}
+  .pack-print-btn{background:#B33A3A;color:#fff;border:none;border-radius:8px;padding:11px 26px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  .pack-guide{margin:8px 0 0;font-size:13px;color:#555}
   .tbl-scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
   .privacy-badge{display:inline-block;border:1.5px solid #B33A3A;background:#F7F1E1;color:#B33A3A;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600;margin:10px 0 2px}
   @media screen and (max-width:640px){body{padding:16px}h1{font-size:19px}table{min-width:560px}.ptab,.ftab{min-width:680px}.kv,.kv tbody,.kv tr,.kv th,.kv td{display:block;width:auto;min-width:0;box-sizing:border-box}.kv tr{border:1px solid #D8CDB2;border-bottom:none}.kv tr:last-child{border-bottom:1px solid #D8CDB2}.kv th,.kv td{border:none}.kv th{padding-bottom:0}.kv td{padding-top:2px}}
   .ptab,.ftab{table-layout:fixed}
   .ptab th,.ptab td,.ftab th,.ftab td{padding:4px 5px;overflow-wrap:break-word}
   @page{size:A4;margin:12mm}
-  @media print{body{margin:0;padding:0}h2{break-after:avoid}.pal,.item{break-inside:avoid}.prompt{break-inside:avoid}.tbl-scroll{overflow:visible}}
+  @media print{body{margin:0;padding:0}h2{break-after:avoid}.pal,.item{break-inside:avoid}.prompt{break-inside:avoid}.tbl-scroll{overflow:visible}.pack-toolbar{display:none!important}table{width:100%;max-width:100%;table-layout:fixed}th,td{font-size:12px;overflow-wrap:break-word;word-break:break-word}}
   </style></head><body>`);
         out.push(`<h1>AI \u5B8C\u6574\u89E3\u8B80\u8CC7\u6599\u5305\uFF1A${escHtml(displayName)}\uFF08${chart.profile.gender === "male" ? "\u7537" : "\u5973"}\u547D\uFF09</h1>`);
         const nameShown = !!(showName && rawName);
         out.push(`<div class="privacy-badge">${nameShown ? "\u59D3\u540D\u5DF2\u986F\u793A" : "\u59D3\u540D\u96B1\u85CF\u4E2D\uFF08\u59D3\u540D\u5DF2\u96B1\u85CF\uFF09"}\uFF5C\u672C\u6587\u4EF6\u7531\u88DD\u7F6E\u7AEF\u7522\u751F</div>`);
+        out.push('<div class="pack-toolbar"><button type="button" class="pack-print-btn" onclick="window.print()">\u5217\u5370\uFF0F\u5B58\u6210 PDF</button><p class="pack-guide">\u624B\u6A5F\uFF1A\u9EDE\u4E0A\u65B9\u6309\u9215\u958B\u555F\u5217\u5370\u756B\u9762\uFF0C\u628A\u5370\u8868\u6A5F\u9078\u6210\u300C\u53E6\u5B58\u70BA PDF\u300D\u5373\u53EF\u5B58\u6210 PDF \u6A94\uFF1B\u82E5\u6309\u9215\u7121\u53CD\u61C9\uFF0C\u53EF\u6539\u7528\u700F\u89BD\u5668\u9078\u55AE\u300C\u22EE\u300D\u2192\u300C\u5206\u4EAB\u300D\u2192\u300C\u5217\u5370\u300D\u3002\u96FB\u8166\uFF1A\u9EDE\u4E0A\u65B9\u6309\u9215\u5F8C\uFF0C\u65BC\u5217\u5370\u8996\u7A97\u9078\u64C7\u300C\u53E6\u5B58\u70BA PDF\u300D\u6216\u76F4\u63A5\u5217\u5370\u3002</p></div>');
         out.push('<div class="notice"><b>\u4F7F\u7528\u65B9\u5F0F</b>\uFF1A\u5C07\u672C\u6587\u4EF6\u4EE5\u700F\u89BD\u5668\u5217\u5370\u53E6\u5B58\u70BA PDF \u5F8C\uFF0C\u9023\u540C\u7B2C\u516D\u90E8\u5206\u7684\u300CAI \u6DF1\u5EA6\u89E3\u8B80\u63D0\u793A\u8A5E\u300D\u4E00\u4F75\u63D0\u4F9B\u7D66 AI\uFF08ChatGPT\uFF0FClaude\uFF0FGemini \u7B49\uFF09\uFF0C\u5373\u53EF\u9032\u884C\u7368\u7ACB\u89E3\u8B80\u3002\u672C\u8CC7\u6599\u5305\u6240\u6709\u5167\u5BB9\u7686\u70BA\u53EF\u9078\u53D6\u6587\u5B57\uFF08\u975E\u5716\u7247\uFF09\uFF0C\u5341\u4E8C\u5BAE\u76E4\u9762\u9664\u8996\u89BA\u5448\u73FE\u5916\u53E6\u9644\u7D50\u69CB\u5316\u8868\u683C\uFF0C\u8ACB\u4EE5\u7D50\u69CB\u5316\u8868\u683C\u70BA\u89E3\u6790\u4E3B\u4F9D\u64DA\u3002<br><b>\u96B1\u79C1\u63D0\u9192</b>\uFF1A\u51FA\u751F\u8CC7\u6599\u5C6C\u500B\u4EBA\u8CC7\u6599\uFF0C\u4E0A\u50B3\u81F3\u5916\u90E8 AI \u670D\u52D9\u524D\u8ACB\u81EA\u884C\u8A55\u4F30\u8A72\u670D\u52D9\u7684\u96B1\u79C1\u653F\u7B56\uFF1B\u672C\u8CC7\u6599\u5305\u7531\u4F7F\u7528\u8005\u88DD\u7F6E\u7AEF\u7522\u751F\uFF0C\u7522\u751F\u904E\u7A0B\u4E0D\u7D93\u4EFB\u4F55\u4F3A\u670D\u5668\u3002</div>');
         out.push(sectionBasics(chart, displayName));
         out.push(sectionZiwei(chart, flyingStars, displayName));

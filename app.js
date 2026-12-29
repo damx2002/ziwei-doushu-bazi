@@ -944,6 +944,24 @@ $('#btn-export-ai-pack').addEventListener('click', async () => {
     errBox.hidden = false;
   }
 });
+/* ── v2.2 FIX2：AI 資料包「下載 HTML 版」備援 ──
+ * 與主按鈕同一 /api/export（format:'ai-pack'、showName 同 checkbox），
+ * 改走 downloadFile 直接下載自包含 HTML 檔，不開新視窗（手機備援路徑）。 */
+$('#btn-export-ai-pack-html').addEventListener('click', async () => {
+  const errBox = $('#ai-pack-error');
+  errBox.hidden = true;
+  try {
+    const body = {
+      profile: readForm(), settings: effectiveSettings(), format: 'ai-pack',
+      showName: $('#exp-aipack-show-name').checked,
+    };
+    const data = await post('/api/export', body);
+    downloadFile(data.filename, data.mime, data.content);
+  } catch (e) {
+    errBox.textContent = e.message;
+    errBox.hidden = false;
+  }
+});
 /* ── v2.2：關於本系統（頁尾彈出視窗） ── */
 (() => {
   const dlg = $('#about-dialog');
